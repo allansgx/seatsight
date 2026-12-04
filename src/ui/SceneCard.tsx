@@ -63,6 +63,11 @@ export function SceneCard() {
   let hint: string =
     mode === 'seat' ? (touch ? copy.overlay.seatHintTouch : copy.overlay.seatHint) : mode === 'me' ? copy.overlay.meHint : copy.overlay.roomHint;
   if (showMotion && gyro !== 'off') hint = gyro === 'on' ? copy.motion.hint : copy.motion[gyro];
+  // A click in the room that couldn't seat the group gets its answer where the click happened.
+  const missId = useCinemaStore((s) => (s.groupMiss === null ? null : s.layout.seats[s.groupMiss].id));
+  const party = useCinemaStore((s) => s.party);
+  if (missId) hint = copy.group.miss(missId, party);
+  const warn = missId !== null || gyro === 'denied' || gyro === 'unavailable';
 
   return (
     <section className="scene card" data-scene tabIndex={0} aria-label={`${title}. ${hint}`}>
@@ -76,7 +81,7 @@ export function SceneCard() {
         <h2 className="scene__title" key={title}>
           {title}
         </h2>
-        <p className={`scene__hint${gyro === 'denied' || gyro === 'unavailable' ? ' scene__hint--warn' : ''}`}>{hint}</p>
+        <p className={`scene__hint${warn ? ' scene__hint--warn' : ''}`}>{hint}</p>
       </div>
 
       {showMotion && <MotionButton />}

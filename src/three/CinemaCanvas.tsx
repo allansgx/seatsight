@@ -11,6 +11,7 @@ import { Lighting } from './Lighting';
 import { Seats } from './Seats';
 import { Audience } from './Audience';
 import { UserAvatar } from './UserAvatar';
+import { GroupFriends } from './GroupFriends';
 import { TallPerson } from './TallPerson';
 import { CameraRig } from './CameraRig';
 import { Exits } from './Exits';
@@ -74,6 +75,7 @@ export function CinemaCanvas() {
       <Audience />
       <TallPerson />
       <UserAvatar />
+      <GroupFriends />
       <ProjectorBeam />
       <CameraRig />
     </Canvas>

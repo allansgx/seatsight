@@ -53,6 +53,30 @@ export const copy = {
     keys: 'Arrows move · Enter picks · Home / End: row ends',
   },
 
+  group: {
+    title: 'How many of you?',
+    sizeLabel: 'Party size',
+    size: (n: number) => (n === 1 ? 'Just me' : String(n)),
+    sizeName: (n: number) => (n === 1 ? 'Just me' : `${n} people`),
+    bestFor: (n: number) => `Best seats together for ${n}`,
+    range: (from: string, to: string) => `${from}–${to}`,
+    view: (score: number) => `View ${Math.round(score)}`,
+    worst: (score: number) => `worst seat ${Math.round(score)}`,
+    standUp: (n: number) => (n === 0 ? 'nobody stands up' : `${n} ${n === 1 ? 'person stands' : 'people stand'} up`),
+    subtitles: (share: number) =>
+      share < 0.02 ? 'subtitles clear' : `${Math.round(share * 100)}% of subtitles at risk`,
+    yours: 'Your group',
+    planLabel: (rank: number, seats: string, details: string, yours: boolean) =>
+      `Suggestion ${rank}: ${seats}, ${details}${yours ? ', your group' : ''}`,
+    none: (n: number) => `There are no ${n} free seats together right now. Try fewer people or an emptier session.`,
+    miss: (seat: string, n: number) => `Not enough free seats next to ${seat} for ${n} of you.`,
+    you: 'You’re in',
+    youHint: 'Pick a seat of your group to see the view from there.',
+    hint: 'Or click any free seat: the group sits down around it.',
+    stateGroup: 'your group',
+    legend: 'Your group',
+  },
+
   heat: {
     groupLabel: 'Colour seats by',
     layers: { status: 'Status', view: 'View', tall: 'Tall person', sound: 'Sound' },

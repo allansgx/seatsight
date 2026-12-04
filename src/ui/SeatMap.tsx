@@ -7,8 +7,9 @@ import { useCinemaStore } from '../store/useCinemaStore';
 import { useHeatMap } from '../store/useHeatMap';
 import { HEAT_LAYERS, type HeatLayer } from '../domain/heatmap';
 import { heatColor } from '../design/tokens';
+import { Pills } from './Pills';
 
-type SeatState = 'selected' | 'taken' | 'pwd' | 'free';
+type SeatState = 'selected' | 'group' | 'taken' | 'pwd' | 'free';
 
 /**
  * 2D seat map, kept in sync with the 3D scene through the store.
@@ -26,6 +27,9 @@ export function SeatMap() {
   const hovered = useCinemaStore((s) => s.hovered);
   const select = useCinemaStore((s) => s.select);
   const hover = useCinemaStore((s) => s.hover);
+  const group = useCinemaStore((s) => s.group);
+  const party = useCinemaStore((s) => s.party);
+  const previewSeats = useCinemaStore((s) => s.preview);
 
   const tallCm = useCinemaStore((s) => s.tall.heightCm);
   const heat = useHeatMap();
@@ -45,12 +49,21 @@ export function SeatMap() {
   const total = layout.seats.length;
   const free = total - occupied.size;
 
+  const mine = useMemo(() => new Set(group), [group]);
+  const previewed = useMemo(() => new Set(previewSeats), [previewSeats]);
   const stateOf = (s: Seat): SeatState => {
     if (s.index === selected) return 'selected';
+    if (mine.has(s.index)) return 'group';
     if (occupied.has(s.index)) return 'taken';
     return s.pwd ? 'pwd' : 'free';
   };
-  const stateText = { selected: copy.map.stateSelected, taken: copy.map.stateTaken, pwd: copy.map.statePwd, free: copy.map.stateFree };
+  const stateText = {
+    selected: copy.map.stateSelected,
+    group: copy.group.stateGroup,
+    taken: copy.map.stateTaken,
+    pwd: copy.map.statePwd,
+    free: copy.map.stateFree,
+  };
   const heatDetail = (s: Seat) => (heat ? copy.heat.detail[heat.layer](heat.value[s.index]) : '');
   const labelFor = (s: Seat, st: SeatState) => {
     if (st === 'taken') return copy.map.seatLabel(s.id, stateText[st], '');
@@ -63,7 +76,7 @@ export function SeatMap() {
   };
 
   /** Mirror the keyboard focus in the 3D room (free seats only, like the mouse hover). */
-  const preview = (s: Seat) => hover(stateOf(s) === 'free' || stateOf(s) === 'pwd' ? s.index : null);
+  const preview = (s: Seat) => hover(['free', 'pwd', 'group'].includes(stateOf(s)) ? s.index : null);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const from = layout.seats[active];
@@ -98,6 +111,7 @@ export function SeatMap() {
         ref={gridRef}
         className="seatmap__rows"
         role="grid"
+        aria-multiselectable={party > 1 || undefined}
         aria-labelledby="seatmap-title"
         aria-describedby="seatmap-help"
         onKeyDown={onKeyDown}
@@ -119,7 +133,9 @@ export function SeatMap() {
                   <div className="seatmap__block" role="none" key={bi}>
                     {block.map((s) => {
                       const st = stateOf(s);
-                      const painted = heat && st !== 'taken' && st !== 'selected';
+                      const painted = heat && (st === 'free' || st === 'pwd');
+                      const lit = hovered === s.index;
+                      const offered = previewed.has(s.index) && st !== 'group' && st !== 'selected';
                       return (
                         <div
                           key={s.id}
@@ -129,9 +145,9 @@ export function SeatMap() {
                           }}
                           role="gridcell"
                           tabIndex={s.index === active ? 0 : -1}
-                          className={`seat seat--${st}${hovered === s.index ? ' is-hover' : ''}`}
+                          className={`seat seat--${st}${lit ? ' is-hover' : ''}${offered ? ' is-offered' : ''}`}
                           aria-label={labelFor(s, st)}
-                          aria-selected={st === 'selected'}
+                          aria-selected={st === 'selected' || st === 'group'}
                           aria-disabled={st === 'taken' || undefined}
                           onClick={() => {
                             setActive(s.index);
@@ -146,7 +162,7 @@ export function SeatMap() {
                           title={painted ? `${s.id} · ${heatDetail(s)}` : s.id}
                           style={painted ? { ['--c' as string]: heatColor(heat!.t[s.index]) } : undefined}
                         >
-                          {s.pwd && st !== 'selected' && st !== 'taken' ? <PwdGlyph /> : null}
+                          {s.pwd && (st === 'free' || st === 'pwd') ? <PwdGlyph /> : null}
                         </div>
                       );
                     })}
@@ -167,7 +183,7 @@ export function SeatMap() {
       </div>
 
       {heat ? (
-        <HeatLegend layer={heat.layer} tallCm={tallCm} />
+        <HeatLegend layer={heat.layer} tallCm={tallCm} party={party} />
       ) : (
         <ul className="seatmap__legend">
           <li>
@@ -185,6 +201,11 @@ export function SeatMap() {
           <li>
             <i className="seat seat--selected" /> {copy.map.legendYou}
           </li>
+          {party > 1 && (
+            <li>
+              <i className="seat seat--group" /> {copy.group.legend}
+            </li>
+          )}
         </ul>
       )}
       <p className="seatmap__count" aria-live="polite">
@@ -208,25 +229,18 @@ function HeatPicker() {
       <span id="heat-picker-label" className="heat-picker__label">
         {copy.heat.groupLabel}
       </span>
-      <div className="heat-picker__options" role="radiogroup" aria-labelledby="heat-picker-label">
-        {PICKER.map((layer) => (
-          <button
-            key={layer ?? 'status'}
-            type="button"
-            role="radio"
-            aria-checked={heat === layer}
-            className={`heat-picker__btn${heat === layer ? ' is-active' : ''}`}
-            onClick={() => setHeat(layer)}
-          >
-            {copy.heat.layers[layer ?? 'status']}
-          </button>
-        ))}
-      </div>
+      <Pills
+        labelledBy="heat-picker-label"
+        options={PICKER}
+        value={heat}
+        label={(layer) => copy.heat.layers[layer ?? 'status']}
+        onChange={setHeat}
+      />
     </div>
   );
 }
 
-function HeatLegend({ layer, tallCm }: { layer: HeatLayer; tallCm: number }) {
+function HeatLegend({ layer, tallCm, party }: { layer: HeatLayer; tallCm: number; party: number }) {
   const [worst, best] = copy.heat.ends[layer];
   const explain = layer === 'tall' ? copy.heat.explain.tall(tallCm) : copy.heat.explain[layer];
   return (
@@ -250,6 +264,11 @@ function HeatLegend({ layer, tallCm }: { layer: HeatLayer; tallCm: number }) {
         <li>
           <i className="seat seat--selected" /> {copy.map.legendYou}
         </li>
+        {party > 1 && (
+          <li>
+            <i className="seat seat--group" /> {copy.group.legend}
+          </li>
+        )}
       </ul>
     </div>
   );

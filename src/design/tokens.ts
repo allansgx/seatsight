@@ -18,6 +18,7 @@ export const colors = {
     taken3d: '#5b3344', // same idea, lifted so it still reads as a seat in the dark room
     pwd: '#c9607a',
     hover: '#d8475f',
+    preview: '#f6b3bf', // a suggested block for your group, lit up from the group card
   },
   /**
    * Seat heat map: one wine hue, worst (dark, recedes) → best (light, pops). Every step stays
@@ -25,6 +26,7 @@ export const colors = {
    */
   heat: ['#7e2a45', '#a2304b', '#c84a5e', '#e8828f', '#fbd0d0'],
   accent: '#3ee0c0', // the ONLY accent colour
+  accentSoft: '#6fbfb0', // the same teal, muted: the rest of your group
   accentInk: '#06201a', // text on accent
 
   room: {
@@ -126,8 +128,10 @@ export function applyCssVariables(root: HTMLElement = document.documentElement):
     '--seat-taken': colors.seat.taken,
     '--seat-pwd': colors.seat.pwd,
     '--seat-hover': colors.seat.hover,
+    '--seat-preview': colors.seat.preview,
     '--heat-ramp': `linear-gradient(90deg, ${colors.heat.join(', ')})`,
     '--accent': colors.accent,
+    '--accent-soft': colors.accentSoft,
     '--accent-ink': colors.accentInk,
     '--font-display': fonts.display,
     '--font-body': fonts.body,

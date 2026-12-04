@@ -4,6 +4,8 @@ import { buildLayout, type RoomLayout } from '../domain/layout';
 import { arrivalRanks, occupiedSet } from '../domain/occupancy';
 import { body } from '../design/tokens';
 import type { HeatLayer } from '../domain/heatmap';
+import { MAX_PARTY, groupAnchor, groupAround, suggestGroups } from '../domain/groups';
+import { seatMaps } from './seatMaps';
 
 export type CameraMode = 'seat' | 'me' | 'room';
 /** off · on · the user refused permission · no sensor data arrived. */
@@ -34,8 +36,20 @@ interface CinemaState {
   gyro: GyroState;
   /** Colour the seats by a measure instead of by status; null = status colours. */
   heat: HeatLayer | null;
+  /** How many of you are coming (1 = just you). */
+  party: number;
+  /** Your group's seats, left to right; always includes `selected` (the seat "you" are in). */
+  group: number[];
+  /** Seat where the group didn't fit, to explain why nothing happened; null otherwise. */
+  groupMiss: number | null;
+  /** Seats of a suggestion being hovered or focused, highlighted in the map and the room. */
+  preview: number[] | null;
 
+  /** Pick a seat. With a group, seats everyone around it (or moves "you" within the group). */
   select: (index: number) => void;
+  setParty: (size: number) => void;
+  pickGroup: (seats: number[]) => void;
+  setPreview: (seats: number[] | null) => void;
   setHeat: (heat: HeatLayer | null) => void;
   setGyro: (gyro: GyroState) => void;
   setSound: (sound: 'off' | 'on') => void;
@@ -55,6 +69,11 @@ function initialSeat(layout: RoomLayout, ranks: Float32Array, level: number): nu
   const pool = candidates.length ? candidates : layout.seats.filter((s) => ranks[s.index] >= level);
   pool.sort((a, b) => Math.abs(a.x) - Math.abs(b.x));
   return (pool[0] ?? layout.seats[0]).index;
+}
+
+/** State change that seats you (and your group) in `group`, with you in `you`. */
+function seated(s: CinemaState, group: number[], you: number): Partial<CinemaState> {
+  return { group, selected: you, occupied: occupiedSet(s.ranks, s.occupancy, group), groupMiss: null, preview: null };
 }
 
 const layout = buildLayout(room4);
@@ -79,6 +98,10 @@ export const useCinemaStore = create<CinemaState>((set, get) => ({
   checking: null,
   gyro: 'off',
   heat: null,
+  party: 1,
+  group: [selected],
+  groupMiss: null,
+  preview: null,
 
   setGyro: (gyro) => set({ gyro }),
   // The colours are read across the whole room, so turning a layer on leaves the first-person view.
@@ -97,17 +120,38 @@ export const useCinemaStore = create<CinemaState>((set, get) => ({
       return patch.enabled ? { tall, mode: 'seat' } : { tall };
     }),
   select: (index) => {
-    const { occupied, selected: current, ranks: r, occupancy } = get();
-    if (index === current || occupied.has(index)) return;
-    set({ selected: index, occupied: occupiedSet(r, occupancy, index) });
+    const s = get();
+    if (index === s.selected || s.occupied.has(index)) return;
+    if (s.party === 1) return set(seated(s, [index], index));
+    // Another seat of your group: just move "you" there.
+    if (s.group.includes(index)) return set({ selected: index, groupMiss: null });
+    // Seat the whole group around the seat you picked, if there is room.
+    const plan = groupAround(s.layout, s.occupied, s.party, seatMaps(s), index);
+    set(plan ? seated(s, plan.seats, index) : { groupMiss: index });
   },
+  setParty: (size) => {
+    const s = get();
+    const party = Math.round(Math.min(MAX_PARTY, Math.max(1, size)));
+    if (party === s.party) return;
+    if (party === 1) return set({ party, ...seated(s, [s.selected], s.selected) });
+    // Keep your seat if the group fits around it, otherwise move to the best block in the room.
+    const maps = seatMaps(s);
+    const plan =
+      groupAround(s.layout, s.occupied, party, maps, s.selected) ?? suggestGroups(s.layout, s.occupied, party, maps, 1)[0];
+    if (!plan) return set({ party, ...seated(s, [s.selected], s.selected) });
+    const you = plan.seats.includes(s.selected) ? s.selected : groupAnchor(plan.seats);
+    set({ party, ...seated(s, plan.seats, you) });
+  },
+  pickGroup: (seats) => set((s) => seated(s, seats, seats.includes(s.selected) ? s.selected : groupAnchor(seats))),
+  setPreview: (preview) => set({ preview }),
   hover: (index) => {
     if (get().hovered !== index) set({ hovered: index });
   },
   setMode: (mode) => set({ mode }),
   setOccupancy: (lvl) => {
-    const { ranks: r, selected: sel } = get();
-    set({ occupancy: lvl, occupied: occupiedSet(r, lvl, sel) });
+    const { ranks: r, group } = get();
+    // Your seats stay yours while the room fills up.
+    set({ occupancy: lvl, occupied: occupiedSet(r, lvl, group) });
   },
   recenter: () => set((s) => ({ recenterTick: s.recenterTick + 1 })),
 }));

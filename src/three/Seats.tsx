@@ -13,6 +13,8 @@ const C = {
   pwd: new THREE.Color(colors.seat.pwd),
   hover: new THREE.Color(colors.seat.hover),
   selected: new THREE.Color(colors.accent),
+  group: new THREE.Color(colors.accentSoft),
+  preview: new THREE.Color(colors.seat.preview),
   white: new THREE.Color('#ffffff'),
 };
 
@@ -21,6 +23,8 @@ export function Seats() {
   const occupied = useCinemaStore((s) => s.occupied);
   const selected = useCinemaStore((s) => s.selected);
   const hovered = useCinemaStore((s) => s.hovered);
+  const group = useCinemaStore((s) => s.group);
+  const preview = useCinemaStore((s) => s.preview);
   const select = useCinemaStore((s) => s.select);
   const hover = useCinemaStore((s) => s.hover);
   const invalidate = useThree((s) => s.invalidate);
@@ -48,9 +52,13 @@ export function Seats() {
     const mesh = ref.current!;
     const shown = crowdSync.shown.length === seats.length ? crowdSync.shown : null;
     const c = new THREE.Color();
+    const mine = new Set(group);
+    const previewed = new Set(preview);
     seats.forEach((s) => {
       const base = heatColors ? heatColors[s.index] : s.pwd ? C.pwd : C.free;
       if (s.index === selected) c.copy(C.selected);
+      else if (mine.has(s.index)) c.copy(C.group);
+      else if (previewed.has(s.index)) c.copy(C.preview);
       else if (s.index === hovered && !occupied.has(s.index)) {
         // On the heat map the hover only brightens, so the seat keeps its value colour.
         if (heatColors) c.copy(base).lerp(C.white, 0.35);
@@ -63,7 +71,7 @@ export function Seats() {
     });
     mesh.instanceColor!.needsUpdate = true;
     painted.current = crowdSync.version;
-  }, [seats, occupied, selected, hovered, heatColors]);
+  }, [seats, occupied, selected, hovered, heatColors, group, preview]);
 
   useLayoutEffect(() => {
     paint();

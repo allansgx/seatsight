@@ -37,10 +37,12 @@ export function arrivalRanks(seats: Seat[], seed: number): Float32Array {
   return ranks;
 }
 
-export function occupiedSet(ranks: Float32Array, level: number, excludeIndex: number | null): Set<number> {
+/** Seats taken by other people at this level; `exclude` (your seat or your group's) always stays free. */
+export function occupiedSet(ranks: Float32Array, level: number, exclude: number | readonly number[] | null): Set<number> {
+  const mine = new Set(exclude === null ? [] : typeof exclude === 'number' ? [exclude] : exclude);
   const out = new Set<number>();
   for (let i = 0; i < ranks.length; i++) {
-    if (i !== excludeIndex && ranks[i] < level) out.add(i);
+    if (!mine.has(i) && ranks[i] < level) out.add(i);
   }
   return out;
 }

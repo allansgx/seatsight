@@ -17,6 +17,8 @@
 | ![Third-person view of your avatar in the seat](docs/see-me.jpg) | **See me.** A third-person view of you in the seat, scaled to the height you set. |
 | ![A tall person seated in front, partly covering the screen](docs/tall-person.jpg) | **Height check.** Set your own height, then seat someone tall in front of you and see exactly how much of the screen and the subtitle band they hide. |
 
+**Coming with others?** Pick how many of you there are (up to 6) and Seatsight suggests the three best blocks of free seats side by side, with each block's view, how many people have to stand up and how much a tall person in front could hide. Hover a suggestion to light it up in the room, or click any free seat and the group sits down around it. Your friends appear next to you in 3D, and you can switch to any of their seats to see their view.
+
 Each seat also gets:
 
 - **A heat map:** colour every seat, on the map and in 3D, by its view score, by how much of the subtitles a tall person in front would hide, or by how good the sound is there. The best free seats stand out at a glance.
@@ -33,6 +35,7 @@ Everything is computed from a single room description, [`src/config/rooms/room4.
 - **Your height:** only the body above the cushion scales, so seated eye height is `0.45 m + 0.70 m × height / 175 cm`. A 35 cm difference in height moves your eyes about 12 cm.
 - **Logistics:** routes follow the row lane, then an aisle, the cross-walk and finally the door. The side of the row that makes fewer people stand up wins; ties go to the shorter walk. Walking speed is 1.1 m/s.
 - **Sound:** inverse-distance attenuation (reference 4 m) from each speaker to your ears. Balance is the left-versus-right gain difference; envelopment is the share of energy that comes from the surrounds.
+- **Groups:** every run of free neighbours in a row (never across an aisle) is rated 55% view, 20% tall-person risk, 15% sound and 10% people standing up. The worst view in the block pulls the rating down, so nobody is stuck with a bad seat for the others' sake. The three best blocks that don't overlap are suggested.
 - **Heat map:** each layer has a fixed scale, so a colour always means the same thing: view score 40 → 100, subtitles hidden 25% → 0%, and a sound score that is half left–right balance and half being inside the surround field. The colours form a single-hue ramp whose lightness rises with the value, so they read without relying on hue.
 
 All of this lives in [`src/domain/`](src/domain) as pure functions with Vitest tests.
@@ -51,7 +54,7 @@ All of this lives in [`src/domain/`](src/domain) as pure functions with Vitest t
 - **Rendering on demand** (`frameloop="demand"`). The only thing that moves on its own is the film on the screen, which runs on a 30 fps heartbeat; it stops when the tab is hidden or reduced motion is on.
 - **Instanced meshes:** about 46 draw calls for the whole room, even when it is sold out.
 - **Capped pixel ratio** (1.5 on phones, 2 on desktop), no shadow maps, and flat shading baked into vertex colours.
-- **The 2D interface ships first** (≈ 94 KB gzipped). The 3D scene is lazy-loaded in parallel chunks: three.js (≈ 297 KB), React Three Fiber + GSAP (≈ 82 KB) and the scene code (≈ 12 KB). three.js has its own long-lived chunk, so app updates don't download it again.
+- **The 2D interface ships first** (≈ 98 KB gzipped). The 3D scene is lazy-loaded in parallel chunks: three.js (≈ 297 KB), React Three Fiber + GSAP (≈ 82 KB) and the scene code (≈ 12 KB). three.js has its own long-lived chunk, so app updates don't download it again.
 
 ## Tech
 

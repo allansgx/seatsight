@@ -6,6 +6,7 @@ import { Tips } from './ui/Tips';
 import { TallPersonCard } from './ui/TallPersonCard';
 import { LogisticsCard } from './ui/LogisticsCard';
 import { CrowdCard } from './ui/CrowdCard';
+import { GroupCard } from './ui/GroupCard';
 import { SoundCard } from './ui/SoundCard';
 
 export function App() {
@@ -16,6 +17,7 @@ export function App() {
         <SceneCard />
         <aside className="side" aria-label="Seat details">
           <SeatMap />
+          <GroupCard />
           <CrowdCard />
           <SeatInfoPanel />
           <LogisticsCard />
