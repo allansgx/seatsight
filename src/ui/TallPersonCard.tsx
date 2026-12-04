@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { copy } from '../copy/en';
 import { PERSON, personBlockers } from '../domain/body';
+import { personLook } from '../domain/occupancy';
+import { body } from '../design/tokens';
 import { eyePosition } from '../domain/layout';
 import { screenOcclusion, seatInFront, withoutRake, type Occlusion } from '../domain/occlusion';
 import { useCinemaStore } from '../store/useCinemaStore';
@@ -61,29 +63,67 @@ function ScreenPreview({ occ }: { occ: Occlusion }) {
 export function TallPersonCard() {
   const tall = useCinemaStore((s) => s.tall);
   const setTall = useCinemaStore((s) => s.setTall);
+  const myHeight = useCinemaStore((s) => s.myHeightCm);
+  const setMyHeight = useCinemaStore((s) => s.setMyHeight);
+  const occupied = useCinemaStore((s) => s.occupied);
+  const seed = useCinemaStore((s) => s.cfg.occupancy.seed);
   const layout = useCinemaStore((s) => s.layout);
   const cfg = useCinemaStore((s) => s.cfg);
   const seat = layout.seats[useCinemaStore((s) => s.selected)];
   const front = useMemo(() => seatInFront(layout, seat), [layout, seat]);
+  const eye = useMemo(() => eyePosition(seat, myHeight), [seat, myHeight]);
 
   const result = useMemo(() => {
     if (!front) return null;
-    const eye = eyePosition(seat);
     return {
       tall: screenOcclusion(eye, personBlockers(front, tall.heightCm), cfg.screen, { nx: 96, ny: 41 }),
       average: screenOcclusion(eye, personBlockers(front, PERSON.refHeightCm), cfg.screen),
       flat: screenOcclusion(eye, personBlockers(withoutRake(front, seat), tall.heightCm), cfg.screen),
     };
-  }, [front, seat, tall.heightCm, cfg.screen]);
+  }, [front, seat, eye, tall.heightCm, cfg.screen]);
+
+  // Whoever the crowd simulation has seated in front of you right now, at their actual size.
+  const now = useMemo(() => {
+    if (!front || !occupied.has(front.index)) return null;
+    const cm = Math.round(PERSON.refHeightCm * personLook(front.index, seed).height);
+    return { cm, occ: screenOcclusion(eye, personBlockers(front, cm), cfg.screen) };
+  }, [front, occupied, seed, eye, cfg.screen]);
 
   const fill = ((tall.heightCm - MIN) / (MAX - MIN)) * 100;
+  const myFill = ((myHeight - body.minHeightCm) / (body.maxHeightCm - body.minHeightCm)) * 100;
 
   return (
-    <section className="card tall" aria-labelledby="tall-title">
-      <div className="tall__head">
-        <h2 id="tall-title" className="card__title">
+    <section className="card tall" aria-labelledby="tall-card-title">
+      <h2 id="tall-card-title" className="card__title">
+        {copy.tall.cardTitle}
+      </h2>
+
+      <label className="range">
+        <span className="range__row">
+          <span>{copy.tall.you}</span>
+          <output>{copy.tall.cm(myHeight)}</output>
+        </span>
+        <input
+          type="range"
+          min={body.minHeightCm}
+          max={body.maxHeightCm}
+          step={1}
+          value={myHeight}
+          onChange={(e) => setMyHeight(Number(e.target.value))}
+          style={{ ['--fill' as string]: `${myFill}%` }}
+        />
+      </label>
+      <p className="tall__note tall__note--tight" aria-live="polite">
+        {copy.tall.eyes(eye.y - seat.floorY)}{' '}
+        {!tall.enabled &&
+          front &&
+          (now ? copy.tall.nowFront(now.cm, copy.tall.pct(pct(now.occ.blocked))) : copy.tall.frontEmpty)}
+      </p>
+
+      <div className="tall__head tall__head--split">
+        <h3 id="tall-title" className="tall__subtitle">
           {copy.tall.title}
-        </h2>
+        </h3>
         <button
           type="button"
           role="switch"
@@ -101,7 +141,7 @@ export function TallPersonCard() {
           <p className="tall__note">{copy.tall.noFront}</p>
         ) : (
           <>
-            <label className="range">
+            <label className="range range--tight">
               <span className="range__row">
                 <span>{copy.tall.height}</span>
                 <output>{copy.tall.cm(tall.heightCm)}</output>

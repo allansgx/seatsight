@@ -73,6 +73,14 @@ describe('screenOcclusion', () => {
     expect(o.subtitleBlocked).toBeGreaterThan(o.blocked);
   });
 
+  it('a shorter viewer loses more of the screen', () => {
+    const s = seat('F8');
+    const f = seatInFront(layout, s)!;
+    const blocked = (me: number) => screenOcclusion(eyePosition(s, me), personBlockers(f, 195), room4.screen).blocked;
+    expect(blocked(150)).toBeGreaterThan(blocked(175));
+    expect(blocked(175)).toBeGreaterThanOrEqual(blocked(200));
+  });
+
   it('is worse without stadium rake', () => {
     const s = seat('F8');
     const f = seatInFront(layout, s)!;

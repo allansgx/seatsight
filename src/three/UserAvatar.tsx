@@ -1,7 +1,8 @@
 import { useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
+import { heightScale } from '../domain/body';
 import * as THREE from 'three';
-import { colors } from '../design/tokens';
+import { body, colors } from '../design/tokens';
 import { useCinemaStore } from '../store/useCinemaStore';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { createAvatarGeometry } from './geometry';
@@ -10,21 +11,34 @@ import { createAvatarGeometry } from './geometry';
 export function UserAvatar() {
   const seat = useCinemaStore((s) => s.layout.seats[s.selected]);
   const mode = useCinemaStore((s) => s.mode);
+  const heightCm = useCinemaStore((s) => s.myHeightCm);
+  const invalidate = useThree((s) => s.invalidate);
   const reduced = useReducedMotion();
   const geometry = useMemo(createAvatarGeometry, []);
   const ring = useRef<THREE.Mesh>(null);
+  const figure = useRef<THREE.Mesh>(null);
 
   useFrame(({ clock }) => {
+    // Grow / shrink smoothly with the height slider.
+    const target = heightScale(heightCm);
+    if (figure.current) {
+      const s = figure.current.scale.x;
+      const next = reduced ? target : s + (target - s) * 0.2;
+      figure.current.scale.setScalar(next);
+      // Scale about the cushion so you stay seated (short legs dangle, as they do).
+      figure.current.position.y = body.seatHeight * (1 - next);
+      if (Math.abs(target - next) > 1e-4) invalidate();
+    }
     if (!ring.current) return;
     const t = reduced ? 0 : clock.getElapsedTime();
-    ring.current.position.y = 1.85 + Math.sin(t * 2.2) * 0.06;
+    ring.current.position.y = 1.85 * target + Math.sin(t * 2.2) * 0.06;
     ring.current.rotation.z = t * 0.8;
   });
 
   return (
     <group position={[seat.x, seat.floorY, seat.z]} rotation={[0, seat.yaw, 0]}>
       {/* Hidden in first person so the camera isn't inside our own head */}
-      <mesh geometry={geometry} visible={mode !== 'seat'} raycast={() => null}>
+      <mesh ref={figure} geometry={geometry} visible={mode !== 'seat'} raycast={() => null}>
         <meshStandardMaterial
           vertexColors
           color={colors.accent}

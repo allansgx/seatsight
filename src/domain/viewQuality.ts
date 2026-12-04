@@ -31,8 +31,8 @@ export const WEIGHTS = { size: 0.4, centring: 0.3, neck: 0.3 } as const;
  *  - centring: horizontal angle between straight ahead and the screen centre
  *  - neck: vertical angle up to the screen centre
  */
-export function viewQuality(seat: Seat, cfg: RoomConfig): ViewQuality {
-  const g = viewGeometry(seat, cfg);
+export function viewQuality(seat: Seat, cfg: RoomConfig, heightCm?: number): ViewQuality {
+  const g = viewGeometry(seat, cfg, heightCm);
   const parts = {
     size: plateau(g.horizontalFov, 22, 45, 60, 100),
     centring: plateau(Math.abs(g.offAxis), -1, 0, 8, 45),

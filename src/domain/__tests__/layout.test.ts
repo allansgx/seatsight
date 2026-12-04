@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { room4, parseRoom } from '../../config/room.schema';
-import { buildLayout, eyePosition } from '../layout';
+import { buildLayout, eyePosition, seatedEyeHeight } from '../layout';
 import { viewGeometry } from '../viewGeometry';
 import { arrivalRanks, occupiedSet } from '../occupancy';
 
@@ -45,6 +45,16 @@ describe('buildLayout', () => {
   it('puts the eye above the seat', () => {
     const s = layout.byId.get('E5')!;
     expect(eyePosition(s).y).toBeGreaterThan(s.floorY + 1);
+  });
+
+  it('raises the eyes with the viewer height, keeping the cushion fixed', () => {
+    expect(seatedEyeHeight(175)).toBeCloseTo(1.15, 6);
+    expect(seatedEyeHeight(140)).toBeLessThan(seatedEyeHeight(175));
+    expect(seatedEyeHeight(210)).toBeGreaterThan(seatedEyeHeight(175));
+    // 35 cm of body height moves the seated eyes by much less than 35 cm.
+    expect(seatedEyeHeight(210) - seatedEyeHeight(175)).toBeLessThan(0.2);
+    const s = layout.byId.get('E5')!;
+    expect(eyePosition(s, 150).y).toBeCloseTo(s.floorY + seatedEyeHeight(150), 6);
   });
 
   it('rejects broken configs', () => {

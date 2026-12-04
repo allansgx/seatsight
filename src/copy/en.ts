@@ -79,13 +79,21 @@ export const copy = {
   },
 
   tall: {
+    cardTitle: 'Height check',
+    you: 'Your height',
+    eyes: (m: number) => `Sitting down, your eyes are ${m.toFixed(2)} m above the floor.`,
+    nowFront: (cm: number, pct: string) =>
+      pct === '0%'
+        ? `The person in front of you now (about ${cm} cm) doesn't hide anything.`
+        : `The person in front of you now (about ${cm} cm) hides ${pct} of the screen.`,
+    frontEmpty: 'The seat in front of you is empty right now.',
     title: 'Tall person in front?',
     toggle: 'Seat someone tall in front of me',
     height: 'Their height',
     cm: (v: number) => `${v} cm`,
     blocks: 'of the screen hidden',
     subtitles: (pct: number) => `${pct}% of the subtitle area (bottom of the screen)`,
-    average: (pct: number) => `An average 175 cm adult: ${pct}%`,
+    average: (pct: number) => `An average 175 cm adult in that seat: ${pct}%`,
     flat: (pct: number) => `Same person in a room without stadium rake: ${pct}%`,
     nothing: 'Their head stays below your line of sight. The stadium rake does its job.',
     noFront: 'Nobody can sit in front of you here: first row or behind an aisle.',

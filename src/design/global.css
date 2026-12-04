@@ -681,6 +681,31 @@ button {
   gap: 16px;
 }
 
+.tall .range {
+  margin-top: 14px;
+}
+
+.tall .range--tight {
+  margin-top: 12px;
+}
+
+.tall__note--tight {
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.tall__head--split {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.tall__subtitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
 .tall__result {
   display: grid;
   grid-template-columns: 1.45fr 1fr;

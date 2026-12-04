@@ -42,7 +42,8 @@ function Gauge({ score }: { score: number }) {
 export function SeatInfoPanel() {
   const seat = useCinemaStore((s) => s.layout.seats[s.selected]);
   const cfg = useCinemaStore((s) => s.cfg);
-  const q = useMemo(() => viewQuality(seat, cfg), [seat, cfg]);
+  const myHeight = useCinemaStore((s) => s.myHeightCm);
+  const q = useMemo(() => viewQuality(seat, cfg, myHeight), [seat, cfg, myHeight]);
   const g = q.geometry;
   const warn = q.label === 'tooClose' || q.label === 'offCenter';
 

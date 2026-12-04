@@ -67,7 +67,7 @@ export function Speakers() {
     if (sound !== 'on' || !audio) return;
     const st = useCinemaStore.getState();
     const seat = st.layout.seats[st.selected];
-    const l = listenerFor(seat);
+    const l = listenerFor(seat, st.myHeightCm);
     if (st.mode === 'seat') {
       camera.getWorldPosition(eye);
       camera.getWorldDirection(fwd);

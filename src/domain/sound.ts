@@ -19,8 +19,8 @@ export interface Listener {
 }
 
 /** Ears of someone sitting in the seat, facing the way the seat faces. */
-export function listenerFor(seat: Seat): Listener {
-  return { position: eyePosition(seat), forward: { x: -Math.sin(seat.yaw), y: 0, z: -Math.cos(seat.yaw) } };
+export function listenerFor(seat: Seat, heightCm?: number): Listener {
+  return { position: eyePosition(seat, heightCm), forward: { x: -Math.sin(seat.yaw), y: 0, z: -Math.cos(seat.yaw) } };
 }
 
 export interface HeardSpeaker {
@@ -76,8 +76,8 @@ export const BALANCE_LIMIT = 0.15;
 export const SURROUND_LIMITS = { front: 0.42, back: 0.53 } as const;
 
 /** How the room's speakers reach a seat: left/right balance and how much comes from the surrounds. */
-export function soundBalance(seat: Seat, cfg: RoomConfig): SoundBalance {
-  const speakers = hearSpeakers(listenerFor(seat), cfg.speakers);
+export function soundBalance(seat: Seat, cfg: RoomConfig, heightCm?: number): SoundBalance {
+  const speakers = hearSpeakers(listenerFor(seat, heightCm), cfg.speakers);
   // Balance = how much louder the right-hand speakers are than the left-hand ones (centre excluded).
   const sideOf = (id: string) => Math.sign(cfg.speakers.find((s) => s.id === id)!.x);
   const left = speakers.filter((s) => sideOf(s.id) < 0).reduce((sum, s) => sum + s.gain, 0);

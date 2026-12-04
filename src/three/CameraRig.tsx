@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import gsap from 'gsap';
 import { motion } from '../design/tokens';
-import { eyePosition, type RoomLayout, type Seat } from '../domain/layout';
+import { eyePosition, seatedEyeHeight, type RoomLayout, type Seat } from '../domain/layout';
 import { useCinemaStore, type CameraMode } from '../store/useCinemaStore';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
@@ -20,8 +20,14 @@ const LOOK_YAW_LIMIT = THREE.MathUtils.degToRad(75);
 const LOOK_PITCH_UP = THREE.MathUtils.degToRad(28);
 const LOOK_PITCH_DOWN = THREE.MathUtils.degToRad(38);
 
-function seatHead(seat: Seat) {
-  return new THREE.Vector3(seat.x, seat.floorY + 0.95, seat.z);
+function seatHead(seat: Seat, heightCm: number) {
+  return new THREE.Vector3(seat.x, seat.floorY + seatedEyeHeight(heightCm) - 0.2, seat.z);
+}
+
+/** Yaw / pitch of the direction from `eye` to `aim` (yaw 0 = towards the screen, -z). */
+function anglesTo(eye: THREE.Vector3, aim: THREE.Vector3) {
+  const d = aim.clone().sub(eye);
+  return { yaw: Math.atan2(d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) };
 }
 
 /** Vertical FOV that keeps ~74° of horizontal view, so portrait phones still see the whole screen. */
@@ -30,17 +36,17 @@ function seatFovFor(aspect: number): number {
   return THREE.MathUtils.clamp(v, SEAT_FOV, 88);
 }
 
-function poseFor(mode: CameraMode, seat: Seat, layout: RoomLayout, seatFov: number): Pose {
+function poseFor(mode: CameraMode, seat: Seat, layout: RoomLayout, seatFov: number, heightCm: number): Pose {
   const sc = layout.screenCenter;
   if (mode === 'seat') {
-    const e = eyePosition(seat);
+    const e = eyePosition(seat, heightCm);
     // People look slightly below the centre of a big screen; it also frames the rows ahead.
     return { position: new THREE.Vector3(e.x, e.y, e.z), target: new THREE.Vector3(sc.x, sc.y - 0.6, sc.z), fov: seatFov };
   }
   if (mode === 'me') {
     const up = new THREE.Vector3(0, 1, 0);
     // Pivot a little in front of the avatar so both you and the screen are in frame.
-    const target = seatHead(seat).add(new THREE.Vector3(0, -0.2, -1.4).applyAxisAngle(up, seat.yaw));
+    const target = seatHead(seat, heightCm).add(new THREE.Vector3(0, -0.2, -1.4).applyAxisAngle(up, seat.yaw));
     // Behind and above, slightly towards the centre line.
     const side = seat.x <= 0 ? 1 : -1;
     const offset = new THREE.Vector3(side * 1.3, 2.5, 5.2).applyAxisAngle(up, seat.yaw);
@@ -74,9 +80,13 @@ export function CameraRig() {
   const lookTarget = useRef(new THREE.Vector3());
   // First-person look state
   const look = useRef({ yaw: 0, pitch: 0, wantYaw: 0, wantPitch: 0, fov: SEAT_FOV, wantFov: SEAT_FOV });
-  const base = useRef({ yaw: 0, pitch: 0, eye: new THREE.Vector3() });
+  const base = useRef({ yaw: 0, pitch: 0, eye: new THREE.Vector3(), eyeGoal: new THREE.Vector3(), aim: new THREE.Vector3() });
   const modeRef = useRef(mode);
   modeRef.current = mode;
+  // Your height moves the eyes without restarting the camera transition.
+  const myHeight = useCinemaStore((s) => s.myHeightCm);
+  const heightRef = useRef(myHeight);
+  heightRef.current = myHeight;
 
   // --- OrbitControls lifecycle ---------------------------------------------------------
   useEffect(() => {
@@ -205,17 +215,17 @@ export function CameraRig() {
   const first = useRef(true);
   useEffect(() => {
     const seat = layout.seats[selected];
-    const to = poseFor(mode, seat, layout, seatFov.current);
+    const to = poseFor(mode, seat, layout, seatFov.current, heightRef.current);
     const c = controls.current!;
     c.enabled = false;
     transitioning.current = true;
 
     if (mode === 'seat') {
-      const e = to.position;
-      const d = to.target.clone().sub(e);
-      base.current.eye.copy(e);
-      base.current.yaw = Math.atan2(d.x, -d.z);
-      base.current.pitch = Math.atan2(d.y, Math.hypot(d.x, d.z));
+      const b = base.current;
+      b.eye.copy(to.position);
+      b.eyeGoal.copy(to.position);
+      b.aim.copy(to.target);
+      Object.assign(b, anglesTo(b.eye, b.aim));
       Object.assign(look.current, { yaw: 0, pitch: 0, wantYaw: 0, wantPitch: 0, fov: to.fov, wantFov: to.fov });
     }
 
@@ -283,10 +293,25 @@ export function CameraRig() {
     };
   }, [mode, selected, layout, camera, invalidate, reduced, recenterTick]);
 
+  // Height slider: new eye goal; the frame loop glides there and keeps aiming at the screen.
+  useEffect(() => {
+    // Only the height triggers this; seat changes go through the transition above.
+    const e = eyePosition(layout.seats[selected], myHeight);
+    base.current.eyeGoal.set(e.x, e.y, e.z);
+    invalidate();
+  }, [myHeight]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // --- Per-frame updates ----------------------------------------------------------------
   useFrame(() => {
     if (transitioning.current) return;
     if (mode === 'seat') {
+      const b = base.current;
+      let gliding = false;
+      if (b.eye.distanceToSquared(b.eyeGoal) > 1e-8) {
+        b.eye.lerp(b.eyeGoal, reduced ? 1 : 0.2);
+        Object.assign(b, anglesTo(b.eye, b.aim));
+        gliding = true;
+      }
       const l = look.current;
       const k = 0.18;
       l.yaw += (l.wantYaw - l.yaw) * k;
@@ -303,7 +328,7 @@ export function CameraRig() {
       }
       const moving =
         Math.abs(l.wantYaw - l.yaw) > 1e-4 || Math.abs(l.wantPitch - l.pitch) > 1e-4 || Math.abs(l.wantFov - l.fov) > 1e-3;
-      if (moving) invalidate();
+      if (moving || gliding) invalidate();
     } else if (controls.current?.enabled) {
       if (controls.current.update()) invalidate();
     }

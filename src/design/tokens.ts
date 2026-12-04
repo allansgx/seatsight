@@ -79,6 +79,11 @@ export const render = {
 
 /** Body-scale dimensions shared by geometry, avatar and view maths (metres). */
 export const body = {
+  /** Reference adult; seated eye height below is for this height. */
+  refHeightCm: 175,
+  /** Range offered for "your height". */
+  minHeightCm: 140,
+  maxHeightCm: 210,
   seatedEyeHeight: 1.15,
   seatedHeadHeight: 1.22,
   seatHeight: 0.45,

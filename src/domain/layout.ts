@@ -142,13 +142,21 @@ export function floorYAt(layout: RoomLayout, z: number): number {
   return y;
 }
 
-/** Eye position of someone sitting in the seat. */
-export function eyePosition(seat: Seat): Vec3 {
+/**
+ * Eye height above the seat's floor when sitting. The seat cushion height is fixed; only the
+ * part of the body above it scales with the person's height.
+ */
+export function seatedEyeHeight(heightCm: number = body.refHeightCm): number {
+  return body.seatHeight + (body.seatedEyeHeight - body.seatHeight) * (heightCm / body.refHeightCm);
+}
+
+/** Eye position of someone sitting in the seat (default: an average 175 cm adult). */
+export function eyePosition(seat: Seat, heightCm: number = body.refHeightCm): Vec3 {
   // The head sits slightly behind the seat centre, against the backrest.
   const back = 0.1;
   return {
     x: seat.x + Math.sin(seat.yaw) * back,
-    y: seat.floorY + body.seatedEyeHeight,
+    y: seat.floorY + seatedEyeHeight(heightCm),
     z: seat.z + Math.cos(seat.yaw) * back,
   };
 }

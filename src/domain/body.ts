@@ -1,3 +1,4 @@
+import { body } from '../design/tokens';
 import type { Seat, Vec3 } from './layout';
 
 /**
@@ -5,7 +6,7 @@ import type { Seat, Vec3 } from './layout';
  * Shared by the 3D audience and the occlusion maths so what you see is what we measure.
  */
 export const PERSON = {
-  refHeightCm: 175,
+  refHeightCm: body.refHeightCm,
   headY: 1.16,
   headR: 0.118,
   hairR: 0.125,

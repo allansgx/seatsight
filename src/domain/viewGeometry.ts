@@ -14,8 +14,8 @@ export interface ViewGeometry {
   neckPitch: number;
 }
 
-export function viewGeometry(seat: Seat, cfg: RoomConfig): ViewGeometry {
-  const eye = eyePosition(seat);
+export function viewGeometry(seat: Seat, cfg: RoomConfig, heightCm?: number): ViewGeometry {
+  const eye = eyePosition(seat, heightCm);
   const cy = cfg.screen.bottomHeight + cfg.screen.height / 2;
   const halfW = cfg.screen.width / 2;
 

@@ -65,7 +65,8 @@ export function SoundCard() {
   const checking = useCinemaStore((s) => s.checking);
   const setSound = useCinemaStore((s) => s.setSound);
   const setChecking = useCinemaStore((s) => s.setChecking);
-  const b = useMemo(() => soundBalance(seat, cfg), [seat, cfg]);
+  const myHeight = useCinemaStore((s) => s.myHeightCm);
+  const b = useMemo(() => soundBalance(seat, cfg, myHeight), [seat, cfg, myHeight]);
   const supported = audioSupported();
   const on = sound === 'on';
 
