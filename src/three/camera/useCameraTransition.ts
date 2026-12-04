@@ -32,6 +32,7 @@ export function useCameraTransition(
     const c = r.controls!;
     c.enabled = false;
     r.transitioning = true;
+    r.ride = null;
 
     if (mode === 'seat') {
       const b = r.base;

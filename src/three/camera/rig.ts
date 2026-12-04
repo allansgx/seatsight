@@ -20,6 +20,12 @@ export interface Rig {
   look: { yaw: number; pitch: number; wantYaw: number; wantPitch: number; fov: number; wantFov: number };
   /** Seated eye and the direction that faces the screen from it. */
   base: { yaw: number; pitch: number; eye: THREE.Vector3; eyeGoal: THREE.Vector3; aim: THREE.Vector3 };
+  /**
+   * Room view on the walls (domain/cameraBounds rideWalls): the camera's distance and direction
+   * from the pivot when last placed, to read the controls' zoom and turn from. Null until its first
+   * frame after a transition.
+   */
+  ride: { dist: number; dir: THREE.Vector3 } | null;
 }
 
 export function createRig(mode: CameraMode, heightCm: number, seatFov: number): Rig {
@@ -32,6 +38,7 @@ export function createRig(mode: CameraMode, heightCm: number, seatFov: number): 
     lookTarget: new THREE.Vector3(),
     look: { yaw: 0, pitch: 0, wantYaw: 0, wantPitch: 0, fov: SEAT_FOV, wantFov: SEAT_FOV },
     base: { yaw: 0, pitch: 0, eye: new THREE.Vector3(), eyeGoal: new THREE.Vector3(), aim: new THREE.Vector3() },
+    ride: null,
   };
 }
 

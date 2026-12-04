@@ -13,7 +13,7 @@
 | | |
 |---|---|
 | ![First-person view from the seat](docs/seat-view.jpg) | **From seat.** First-person view at your own eye height. Drag (or use the arrow keys) to look around, scroll or pinch to zoom. On a phone, turn on **Motion** and move the device to look around. The button in the corner (or F11 on a desktop) takes any view to full screen (Esc to leave), where the seat panel opens as a drawer over the scene; the **?** button lists the controls. |
-| ![The whole room from above, with the lit route to the exit](docs/exit-route.jpg) | **Whole room.** Orbit all the way round the auditorium, behind the seats too (the camera stays inside the room), and click any free seat. The crowd slider fills the room in arrival order; **Light my way out** draws floor lights from your seat to the nearest door. |
+| ![The whole room from above, with the lit route to the exit](docs/exit-route.jpg) | **Whole room.** Orbit all the way round the auditorium, behind the seats too: the camera rides the walls, so it always takes in the whole room (zooming narrows the lens, and turning lets the zoom go). Click any free seat. The crowd slider fills the room in arrival order; **Light my way out** draws floor lights from your seat to the nearest door. |
 | ![Third-person view of your avatar in the seat](docs/see-me.jpg) | **See me.** A third-person view of you in the seat, scaled to the height you set. |
 | ![A tall person seated in front, partly covering the screen](docs/tall-person.jpg) | **Height check.** Set your own height, then seat someone tall in front of you and see exactly how much of the screen and the subtitle band they hide. |
 
