@@ -439,6 +439,70 @@ button {
   right: calc(var(--drawer) + 16px + env(safe-area-inset-right));
 }
 
+.has-full-scene:has(.side--drawer) .scene.is-full .scene__overlay {
+  right: calc(var(--drawer) + var(--tools, 96px) + 24px);
+}
+
+/* Short screens (a phone on its side): the ticket shrinks to a strip so the tabs keep the room,
+   and the drawer's close button sits beside it instead of on a row of its own. */
+@media (max-height: 560px) {
+  .ticket {
+    --stub: 86px;
+    --notch: 7px;
+  }
+
+  .ticket__kicker,
+  .ticket__code {
+    display: none;
+  }
+
+  .ticket__main {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    padding: 8px 14px;
+  }
+
+  .ticket__seat {
+    grid-row: span 2;
+    font-size: 40px;
+    margin: 0 !important;
+  }
+
+  .ticket__verdict {
+    justify-self: start;
+    margin-top: 3px !important;
+    padding: 0 7px 1px;
+    font-size: 15px;
+  }
+
+  .ticket__stub {
+    justify-content: center;
+    gap: 2px;
+    padding: 8px;
+  }
+
+  .ticket__score {
+    font-size: 24px;
+  }
+
+  .tabs__btn {
+    padding: 8px 4px 9px;
+  }
+
+  .has-full-scene .side--drawer .side__close {
+    position: absolute;
+    top: calc(12px + env(safe-area-inset-top));
+    right: calc(12px + env(safe-area-inset-right));
+    z-index: 2;
+  }
+
+  .has-full-scene .side--drawer .ticket {
+    margin-right: 44px;
+  }
+}
+
 .has-full-scene:has(.side--drawer) .scene.is-full .mode-switch {
   left: calc((100% - var(--drawer)) / 2);
   max-width: calc(100% - var(--drawer) - 24px);
