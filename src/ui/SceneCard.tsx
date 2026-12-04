@@ -1,9 +1,11 @@
-import { Component, Suspense, lazy, type ReactNode } from 'react';
+import { Component, Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
 import { copy } from '../copy/en';
 import { useCinemaStore, type CameraMode } from '../store/useCinemaStore';
 import { useMediaQuery } from '../hooks/useReducedMotion';
 import { motionSupported, requestMotion } from '../input/motion';
-import { useFullscreen } from '../hooks/useFullscreen';
+import { isInstalledApp, useFullscreen } from '../hooks/useFullscreen';
+import { useUiStore } from '../store/useUiStore';
+import { TipsButton } from './Tips';
 
 const CinemaCanvas = lazy(() => import('../three/CinemaCanvas').then((m) => ({ default: m.CinemaCanvas })));
 
@@ -52,6 +54,28 @@ function MotionButton() {
   );
 }
 
+/** Full screen only: slides the seat panel in over the scene. */
+function DrawerButton() {
+  const open = useUiStore((s) => s.drawer);
+  const setDrawer = useUiStore((s) => s.setDrawer);
+  const label = open ? copy.panel.close : copy.panel.open;
+  return (
+    <button
+      type="button"
+      className={`icon-btn${open ? ' is-on' : ''}`}
+      aria-label={label}
+      title={label}
+      aria-pressed={open}
+      onClick={() => setDrawer(!open)}
+    >
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <rect x="3" y="4" width="14" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        <path d="M12 4v12M14.2 7.5h.6M14.2 10h.6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+    </button>
+  );
+}
+
 function FullscreenButton({ full, onClick }: { full: boolean; onClick: () => void }) {
   const label = full ? copy.fullscreen.exit : copy.fullscreen.enter;
   return (
@@ -92,6 +116,28 @@ export function SceneCard() {
   if (missId) hint = copy.group.miss(missId, party);
   const warn = missId !== null || gyro === 'denied' || gyro === 'unavailable';
   const { full, toggle } = useFullscreen();
+  const setDrawer = useUiStore((s) => s.setDrawer);
+  useEffect(() => {
+    if (!full) setDrawer(false); // the drawer only exists in full screen
+  }, [full, setDrawer]);
+  const portrait = useMediaQuery('(orientation: portrait)');
+  // On a phone, a few seconds of advice after entering full screen. The rotate line drops out
+  // once the phone is sideways (Android turns the view by itself). The browser-bars lines only
+  // show when browser full screen didn't take (iPhone Safari) and the app isn't installed.
+  const [tip, setTip] = useState<null | { bars: boolean }>(null);
+  useEffect(() => {
+    setTip(null);
+    if (!full || !touch) return;
+    const show = window.setTimeout(() => setTip({ bars: !document.fullscreenElement && !isInstalledApp() }), 900);
+    const hide = window.setTimeout(() => setTip(null), 11000);
+    return () => {
+      window.clearTimeout(show);
+      window.clearTimeout(hide);
+    };
+  }, [full, touch]);
+  const tips = tip
+    ? [portrait && copy.fullscreen.rotate, ...(tip.bars ? [copy.fullscreen.hideBars, copy.fullscreen.install] : [])].filter(Boolean)
+    : [];
 
   return (
     <section className={`scene card${full ? ' is-full' : ''}`} data-scene tabIndex={0} aria-label={`${title}. ${hint}`}>
@@ -101,15 +147,30 @@ export function SceneCard() {
         </Suspense>
       </WebGLBoundary>
 
-      <div className={`scene__overlay${showMotion ? ' scene__overlay--tool' : ''}`} aria-live="polite">
+      {/* Keep the title clear of the buttons on the right: 48px per round button, ~102px for Motion. */}
+      <div
+        className="scene__overlay"
+        style={{ ['--tools' as string]: `${(full ? 3 : 2) * 48 + (showMotion ? 102 : 0)}px` }}
+        aria-live="polite"
+      >
         <h2 className="scene__title" key={title}>
           {title}
         </h2>
         <p className={`scene__hint${warn ? ' scene__hint--warn' : ''}`}>{hint}</p>
       </div>
 
+      {tips.length > 0 && (
+        <p className="scene__tip" role="status">
+          {tips.map((t) => (
+            <span key={t as string}>{t}</span>
+          ))}
+        </p>
+      )}
+
       <div className="scene__tools">
         {showMotion && <MotionButton />}
+        <TipsButton />
+        {full && <DrawerButton />}
         <FullscreenButton full={full} onClick={toggle} />
       </div>
 

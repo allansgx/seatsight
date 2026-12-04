@@ -1,41 +1,77 @@
 import * as THREE from 'three';
-import { fonts } from '../design/tokens';
+import { fontFaces, fonts } from '../design/tokens';
+
+type CanvasText = { texture: THREE.CanvasTexture; setText: (text: string) => void; dispose: () => void };
 
 /**
- * Title texture drawn once with the display font. Only alpha matters for the text;
- * a soft dark shadow is baked in the same canvas for legibility over the sky.
+ * Text drawn into a canvas texture; only alpha matters (the shader picks the colour). Redraws
+ * when the text changes and once the webfont has loaded, so the screen never keeps the fallback face.
  */
-export function createTitleTexture(text: string, onReady: () => void): THREE.CanvasTexture {
+function canvasText(
+  width: number,
+  height: number,
+  font: (px: number) => string,
+  maxPx: number,
+  face: string,
+  onReady: () => void,
+  shadow = false,
+): CanvasText {
   const canvas = document.createElement('canvas');
-  canvas.width = 2048;
-  canvas.height = 256;
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.NoColorSpace;
-  tex.anisotropy = 8;
-  tex.generateMipmaps = true;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  canvas.width = width;
+  canvas.height = height;
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.anisotropy = 8;
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  let text = '';
 
   const draw = () => {
     const ctx = canvas.getContext('2d')!;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.font = `176px ${fonts.display}`;
+    ctx.clearRect(0, 0, width, height);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    if ('letterSpacing' in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '4px';
-    ctx.shadowColor = 'rgba(4, 10, 30, 0.55)';
-    ctx.shadowBlur = 24;
-    ctx.shadowOffsetY = 6;
+    // Fit the line to the canvas width.
+    let px = maxPx;
+    ctx.font = font(px);
+    const w = ctx.measureText(text).width;
+    const room = width * 0.92;
+    if (w > room) {
+      px = Math.floor((px * room) / w);
+      ctx.font = font(px);
+    }
+    if (shadow) {
+      ctx.shadowColor = 'rgba(4, 10, 30, 0.55)';
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 6;
+    }
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 8);
-    tex.needsUpdate = true;
+    ctx.fillText(text, width / 2, height / 2 + px * 0.04);
+    texture.needsUpdate = true;
     onReady();
   };
 
-  draw();
-  // Redraw once the webfont is actually available so the screen never shows the fallback face.
-  document.fonts?.load(`176px "Bebas Neue"`).then(draw).catch(() => undefined);
-  return tex;
+  document.fonts?.load(`${maxPx}px ${face}`).then(draw).catch(() => undefined);
+  return {
+    texture,
+    setText: (t) => {
+      if (t === text) return;
+      text = t;
+      draw();
+    },
+    // three.js re-uploads a disposed texture if it's used again (StrictMode remounts), so this
+    // only frees the GPU copy.
+    dispose: () => texture.dispose(),
+  };
 }
+
+/** The film's title line (8:1), in the display serif. */
+export const createTitleText = (onReady: () => void) =>
+  canvasText(2048, 256, (px) => `italic ${px}px ${fonts.display}`, 168, `italic 168px ${fontFaces.display}`, onReady, true);
+
+/** The countdown digit for the film leader. */
+export const createLeaderDigit = (onReady: () => void) =>
+  canvasText(256, 256, (px) => `500 ${px}px ${fonts.mono}`, 200, `500 200px ${fontFaces.mono}`, onReady);
 
 const vertex = /* glsl */ `
   varying vec2 vUv;
@@ -46,11 +82,15 @@ const vertex = /* glsl */ `
 `;
 
 // "Now showing" placeholder film: night sky gradient, twinkling stars, a soft bright glow,
-// three layers of mountain silhouettes in slow parallax and the room title.
+// three layers of mountain silhouettes in slow parallax and a title that names your seat.
+// Before it, a film-leader countdown: sepia frame, rings, crosshair, a sweeping hand and a digit.
 const fragment = /* glsl */ `
   uniform float uTime;
   uniform float uAspect;
   uniform sampler2D uTitle;
+  uniform sampler2D uDigit;
+  uniform float uLeader;
+  uniform float uSweep;
   varying vec2 vUv;
 
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -67,8 +107,13 @@ const fragment = /* glsl */ `
     return 1.0 - smoothstep(h - w, h + w, y);
   }
 
-  void main() {
-    vec2 uv = vUv;
+  // Anti-aliased thin line at distance d.
+  float line(float d, float width) {
+    float w = fwidth(d);
+    return 1.0 - smoothstep(width - w, width + w, abs(d));
+  }
+
+  vec3 film(vec2 uv) {
     float x = uv.x * uAspect;
     float y = uv.y;
 
@@ -114,6 +159,40 @@ const fragment = /* glsl */ `
       vec4 title = texture2D(uTitle, tuv);
       col = mix(col, title.rgb, title.a);
     }
+    return col;
+  }
+
+  vec3 leader(vec2 uv) {
+    vec2 p = (uv - 0.5) * vec2(uAspect, 1.0); // centred, height = 1
+    float d = length(p);
+    // Sepia stock with a little flicker and grain
+    float flick = 0.94 + 0.06 * hash(vec2(floor(uTime * 12.0), 3.7));
+    vec3 paper = vec3(0.74, 0.66, 0.56) * flick;
+    vec3 ink = vec3(0.13, 0.09, 0.08);
+    vec3 col = paper * (0.82 + 0.18 * hash(uv * 400.0 + floor(uTime * 24.0)));
+    // Sweep: the hand turns clockwise from 12 o'clock, the swept part a shade darker.
+    float a = atan(p.x, p.y);                       // 0 at 12 o'clock, clockwise positive
+    float turned = fract(a / 6.28318530718 + 1.0);
+    if (d < 0.42 && turned < uSweep) col *= 0.78;
+    float hand = line(dot(p, vec2(cos(uSweep * 6.2831853), -sin(uSweep * 6.2831853))), 0.004) * step(0.0, dot(p, vec2(sin(uSweep * 6.2831853), cos(uSweep * 6.2831853))));
+    // Rings and crosshair
+    float marks = max(line(d - 0.42, 0.006), line(d - 0.36, 0.004));
+    marks = max(marks, line(p.x, 0.003) * step(d, 0.48));
+    marks = max(marks, line(p.y, 0.003));
+    marks = max(marks, hand * step(d, 0.42));
+    col = mix(col, ink, marks * 0.85);
+    // Digit
+    vec2 duv = p / 0.56 + 0.5;
+    if (duv.x > 0.0 && duv.x < 1.0 && duv.y > 0.0 && duv.y < 1.0) {
+      col = mix(col, ink, texture2D(uDigit, duv).a);
+    }
+    return col;
+  }
+
+  void main() {
+    vec2 uv = vUv;
+    vec3 col = film(uv);
+    if (uLeader > 0.0) col = mix(col, leader(uv), uLeader);
 
     // Gentle vignette
     vec2 v = uv - 0.5;
@@ -124,12 +203,15 @@ const fragment = /* glsl */ `
   }
 `;
 
-export function createScreenMaterial(aspect: number, title: THREE.Texture): THREE.ShaderMaterial {
+export function createScreenMaterial(aspect: number, title: THREE.Texture, digit: THREE.Texture): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
       uAspect: { value: aspect },
       uTitle: { value: title },
+      uDigit: { value: digit },
+      uLeader: { value: 1 },
+      uSweep: { value: 0 },
     },
     vertexShader: vertex,
     fragmentShader: fragment,

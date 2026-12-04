@@ -12,19 +12,30 @@
 
 | | |
 |---|---|
-| ![First-person view from the seat](docs/seat-view.jpg) | **From seat.** First-person view at your own eye height. Drag (or use the arrow keys) to look around, scroll or pinch to zoom. On a phone, turn on **Motion** and move the device to look around. The button in the corner takes any view to full screen (Esc to leave). |
+| ![First-person view from the seat](docs/seat-view.jpg) | **From seat.** First-person view at your own eye height. Drag (or use the arrow keys) to look around, scroll or pinch to zoom. On a phone, turn on **Motion** and move the device to look around. The button in the corner takes any view to full screen (Esc to leave), where the seat panel opens as a drawer over the scene; the **?** button lists the controls. |
 | ![The whole room from above, with the lit route to the exit](docs/exit-route.jpg) | **Whole room.** Orbit the auditorium and click any free seat. The crowd slider fills the room in arrival order; **Light my way out** draws floor lights from your seat to the nearest door. |
 | ![Third-person view of your avatar in the seat](docs/see-me.jpg) | **See me.** A third-person view of you in the seat, scaled to the height you set. |
 | ![A tall person seated in front, partly covering the screen](docs/tall-person.jpg) | **Height check.** Set your own height, then seat someone tall in front of you and see exactly how much of the screen and the subtitle band they hide. |
 
 **Coming with others?** Pick how many of you there are (up to 6) and Seatsight suggests the three best blocks of free seats side by side, with each block's view, how many people have to stand up and how much a tall person in front could hide. Hover a suggestion to light it up in the room, or click any free seat and the group sits down around it. Your friends appear next to you in 3D, and you can switch to any of their seats to see their view.
 
+The seat you pick is printed as a **ticket** at the top of the panel: seat code, row, aisle, view score and a one-line verdict. Below it, four tabs hold the rest, so nothing needs a long scroll: **Pick** (seat map, group size, occupancy), **View** (score breakdown, height check), **Exit** and **Sound**.
+
 Each seat also gets:
 
 - **A heat map:** colour every seat, on the map and in 3D, by its view score, by how much of the subtitles a tall person in front would hide, or by how good the sound is there. The best free seats stand out at a glance.
-- **A view score (0–100)** from screen size in your field of view, how far off-centre you sit, and the neck angle to the centre of the screen. The card explains which factor costs the most points.
+- **A view score (0–100)** from screen size in your field of view, how far off-centre you sit, and the neck angle to the centre of the screen. The View tab explains which factor costs the most points.
 - **Getting in and out:** how many people stand up for you, walking distance and time to the exit and the restrooms.
 - **Sound from this seat:** a generated soundtrack played through five virtual speakers with HRTF panning, so you hear the left/right balance and the surround envelopment of that seat. There is also a speaker check. In "From seat" the sound turns with your head.
+
+## Design
+
+The idea behind the look is the cinema ticket and the moment before the film starts.
+
+- **Opening:** the page loads with the house lights on and the curtain closed. The lights dim, the curtain opens and a film-leader countdown (3, 2, 1) runs on the screen before the film fades in. The film's title names the seat you're looking from. With reduced motion it starts straight on the film.
+- **Type:** Instrument Serif in italic for titles, IBM Plex Mono for numbers, codes and the exit signs (like print on a ticket), DM Sans for text.
+- **Details:** a film strip under the header, light film grain on the background, perforated lines between sections, and a cream paper ticket with a tear-off stub and a barcode drawn from the seat code.
+- **Palette:** wine, burgundy and plum, with teal as the only accent.
 
 ## How the numbers are worked out
 
@@ -45,9 +56,10 @@ All of this lives in [`src/domain/`](src/domain) as pure functions with Vitest t
 - The seat map is an **ARIA grid with a roving tabindex**: Tab lands on your seat, the arrow keys move around the room, Home/End jump to the ends of a row, Page Up/Down to the front and back rows, and Enter or Space picks a seat.
 - Every seat is announced with its state, view score and whether it is an aisle seat. Taken seats stay reachable and are announced as unavailable.
 - Keyboard focus in the grid highlights the same seat in 3D, and picking a seat in 3D moves the grid's focus.
-- A "Skip to the seat map" link, visible focus rings, and live regions for changes in the scene and the occupancy.
-- `prefers-reduced-motion` gives instant camera moves and a still film.
-- If WebGL fails, the seat map and every card still work.
+- The panel tabs follow the ARIA tabs pattern: the arrow keys move between them, Home/End jump to the first and last.
+- A "Skip to the seat map" link (it opens the Pick tab), visible focus rings, and live regions for changes in the scene and the occupancy.
+- `prefers-reduced-motion` skips the opening, gives instant camera moves and a still film.
+- If WebGL fails, the seat map and the whole panel still work.
 
 ## Performance
 
@@ -55,7 +67,7 @@ All of this lives in [`src/domain/`](src/domain) as pure functions with Vitest t
 - **Instanced meshes:** about 46 draw calls for the whole room, even when it is sold out.
 - **Capped pixel ratio** (1.5 on phones, 2 on desktop), no shadow maps, and flat shading baked into vertex colours.
 - **Adaptive resolution:** the drawing buffer stays under about 3.2 million pixels, so a full-screen or Retina canvas renders slightly softer instead of dropping frames. While you drag the camera, frame times are measured; if the median is slower than about 40 fps, the pixel cap drops a step below what was drawn, down to a 0.6 pixel ratio at most. A step that doesn't make frames faster (the CPU is the bottleneck) is undone. The cap is in pixels, so leaving full screen gives the smaller canvas its sharpness back.
-- **The 2D interface ships first** (≈ 98 KB gzipped). The 3D scene is lazy-loaded in parallel chunks: three.js (≈ 297 KB), React Three Fiber + GSAP (≈ 82 KB) and the scene code (≈ 12 KB). three.js has its own long-lived chunk, so app updates don't download it again.
+- **The 2D interface ships first** (≈ 100 KB gzipped). The 3D scene is lazy-loaded in parallel chunks: three.js (≈ 297 KB), React Three Fiber + GSAP (≈ 82 KB) and the scene code (≈ 15 KB). three.js has its own long-lived chunk, so app updates don't download it again.
 
 ## Tech
 

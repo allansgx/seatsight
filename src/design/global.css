@@ -11,8 +11,17 @@ body {
   min-height: 100%;
 }
 
+/* viewport-fit=cover: keep the page clear of the notch (landscape) and the installed app's status bar. */
+.page {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+
+/* Film grain: a static noise tile over the wine gradient, so the page isn't a flat colour.
+   Painted once by the browser; costs nothing per frame. */
 body {
-  background: radial-gradient(120% 80% at 50% 0%, var(--page-to, #2a0d14) 0%, var(--page-from, #14080b) 62%) fixed,
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .92 0 0 0 0 .9 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E")
+      fixed,
+    radial-gradient(120% 80% at 50% 0%, var(--page-to, #2a0d14) 0%, var(--page-from, #14080b) 62%) fixed,
     var(--page-from, #14080b);
   color: var(--text, #f6e9e6);
   font-family: var(--font-body);
@@ -25,6 +34,24 @@ body {
 button {
   font: inherit;
   color: inherit;
+}
+
+/* House lights: the page opens with a warm wash from the ceiling, which fades as the room's
+   lights go down (html.lights-down, set by the 3D intro). */
+.house-lights {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: radial-gradient(110% 70% at 50% -10%, rgba(255, 214, 176, 0.3), rgba(255, 196, 160, 0.08) 55%, transparent 80%);
+  mix-blend-mode: screen;
+  transition: opacity 1.8s cubic-bezier(0.45, 0, 0.55, 1) 0.5s;
+}
+
+.lights-down .house-lights {
+  opacity: 0;
+  visibility: hidden; /* once faded, no blend layer left over the page */
+  transition: opacity 1.8s cubic-bezier(0.45, 0, 0.55, 1) 0.5s, visibility 0s 2.3s;
 }
 
 :focus-visible {
@@ -98,11 +125,11 @@ button {
 .brand__name {
   margin: 0;
   font-family: var(--font-display);
+  font-style: italic;
   font-weight: 400;
-  font-size: 30px;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 36px;
+  line-height: 0.95;
+  letter-spacing: -0.005em;
 }
 
 .brand__tagline {
@@ -120,9 +147,11 @@ button {
 }
 
 .session {
-  font-family: var(--font-display);
-  font-size: 18px;
-  letter-spacing: 0.06em;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--marquee);
 }
 
@@ -134,30 +163,355 @@ button {
   border-radius: 999px;
 }
 
-/* Marquee bulbs */
-.marquee {
-  height: 10px;
-  background-image: radial-gradient(circle, var(--marquee) 0 2.2px, transparent 2.8px);
-  background-size: 16px 10px;
-  background-position: 8px center;
-  opacity: 0.85;
-  filter: drop-shadow(0 0 3px rgba(233, 201, 138, 0.45));
+/* Film strip: the brand's divider, a band of sprocket holes under the header. */
+.filmstrip {
+  height: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='18'%3E%3Crect x='4.5' y='5' width='7' height='8' rx='1.8' fill='%23f3e2da' fill-opacity='.16'/%3E%3C/svg%3E")
+      repeat-x 0 0 / 16px 18px,
+    #0d0508;
+  border-block: 1px solid rgba(243, 226, 218, 0.08);
 }
 
 /* ---------- Layout ---------- */
+/* Scene and panel share one height that fills the window under the header, so the page itself
+   doesn't scroll on a desktop; the panel's tabs hold the rest. */
 .layout {
+  --stage-h: clamp(540px, calc(100dvh - 168px), 820px);
   max-width: 1320px;
   margin: 0 auto;
-  padding: 26px 28px 48px;
+  padding: 24px 28px 28px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-columns: minmax(0, 1fr) 384px;
   gap: 22px;
   align-items: start;
 }
 
 .side {
+  position: sticky;
+  top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: var(--stage-h);
+  padding: 12px;
+  background: linear-gradient(180deg, var(--surface-hi), var(--surface));
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.7);
+}
+
+/* ---------- Ticket: the selected seat, printed ---------- */
+.ticket {
+  --paper: #f3e6dc;
+  --ink: #2a0a13;
+  --ink-soft: #7b4b55;
+  --stub: 116px;
+  --notch: 9px;
+  flex: none;
   display: grid;
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) var(--stub);
+  color: var(--ink);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .1 0 0 0 0 .15 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, #f8eee6, var(--paper) 55%, #e9d5c9);
+  border-radius: 12px;
+  /* Two half-moon cuts where the stub tears off: one layer per edge, each covering half the ticket. */
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+  animation: ticket-print 560ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* A new seat prints a new ticket: it feeds down out of the slot. */
+@keyframes ticket-print {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-16px);
+  }
+  to {
+    clip-path: inset(0);
+    transform: none;
+  }
+}
+
+.ticket p {
+  margin: 0;
+}
+
+.ticket__main {
+  padding: 13px 16px 14px;
+  min-width: 0;
+}
+
+.ticket__kicker,
+.ticket__meta,
+.ticket__score-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.ticket__seat {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 62px;
+  line-height: 0.92;
+  margin: 6px 0 2px !important;
+}
+
+.ticket__meta {
+  letter-spacing: 0.08em;
+}
+
+/* The verdict, stamped on at a slight angle. */
+.ticket__verdict {
+  display: inline-block;
+  margin-top: 9px !important;
+  padding: 1px 9px 2px;
+  border: 1.5px solid currentColor;
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1.2;
+  color: #a3223b;
+  transform: rotate(-2.5deg);
+  transform-origin: left center;
+}
+
+.ticket__verdict.is-warn {
+  color: #8a5a12;
+}
+
+.ticket__stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 14px 12px 12px;
+  border-left: 2px dashed rgba(42, 10, 19, 0.22);
+}
+
+.ticket__score {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.ticket__score small {
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+}
+
+.ticket__code {
+  width: 100%;
+  height: 34px;
+  fill: var(--ink);
+}
+
+/* ---------- Panel tabs ---------- */
+.tabs {
+  position: relative;
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs__btn {
+  border: 0;
+  background: none;
+  padding: 11px 4px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--t-fast) ease;
+}
+
+.tabs__btn:hover:not(.is-active) {
+  color: var(--text);
+}
+
+.tabs__btn.is-active {
+  color: var(--accent);
+}
+
+.tabs__btn:focus-visible {
+  outline-offset: -3px;
+  border-radius: 8px;
+}
+
+.tabs__thumb {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 25%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(62, 224, 192, 0.6);
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform var(--t-base) cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+/* The open tab scrolls on its own if it's taller than the panel (a big group, say). */
+.tabpanel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0 -12px -12px;
+  padding: 0 12px 28px;
+  /* Content fades out at the bottom edge, hinting there's more below. */
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+  animation: fade-in var(--t-base) ease-out;
+}
+
+/* Inside the panel the sections drop their card chrome; a perforated line separates them. */
+.tabpanel > .card {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 16px 6px;
+}
+
+.tabpanel > .card + .card {
+  border-top: 1px dashed rgba(243, 226, 218, 0.14);
+}
+
+/* Full screen: the panel slides in over the scene from the right. */
+.side__close {
+  display: none;
+}
+
+.has-full-scene .side--drawer {
+  position: fixed;
+  z-index: 45;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(400px, 88vw);
+  height: auto;
+  margin: 0;
+  padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) 12px;
+  border-radius: 0;
+  border-width: 0 0 0 1px;
+  box-shadow: -24px 0 50px -20px rgba(0, 0, 0, 0.7);
+  animation: drawer-in var(--t-base) cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.has-full-scene .side--drawer .side__close {
+  display: grid;
+  flex: none;
+  align-self: flex-end;
+  width: 34px;
+  height: 34px;
+}
+
+.has-full-scene .side--drawer .tabpanel {
+  margin-bottom: calc(-12px - env(safe-area-inset-bottom));
+}
+
+/* With the drawer open, the scene's buttons and mode switch move into the part still visible. */
+.has-full-scene:has(.side--drawer) .scene.is-full {
+  --drawer: min(400px, 88vw);
+}
+
+.has-full-scene:has(.side--drawer) .scene.is-full .scene__tools {
+  right: calc(var(--drawer) + 16px + env(safe-area-inset-right));
+}
+
+.has-full-scene:has(.side--drawer) .scene.is-full .scene__overlay {
+  right: calc(var(--drawer) + var(--tools, 96px) + 24px);
+}
+
+/* Short screens (a phone on its side): the ticket shrinks to a strip so the tabs keep the room,
+   and the drawer's close button sits beside it instead of on a row of its own. */
+@media (max-height: 560px) {
+  .ticket {
+    --stub: 86px;
+    --notch: 7px;
+  }
+
+  .ticket__kicker,
+  .ticket__code {
+    display: none;
+  }
+
+  .ticket__main {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    padding: 8px 14px;
+  }
+
+  .ticket__seat {
+    grid-row: span 2;
+    font-size: 40px;
+    margin: 0 !important;
+  }
+
+  .ticket__verdict {
+    justify-self: start;
+    margin-top: 3px !important;
+    padding: 0 7px 1px;
+    font-size: 15px;
+  }
+
+  .ticket__stub {
+    justify-content: center;
+    gap: 2px;
+    padding: 8px;
+  }
+
+  .ticket__score {
+    font-size: 24px;
+  }
+
+  .tabs__btn {
+    padding: 8px 4px 9px;
+  }
+
+  .has-full-scene .side--drawer .side__close {
+    position: absolute;
+    top: calc(12px + env(safe-area-inset-top));
+    right: calc(12px + env(safe-area-inset-right));
+    z-index: 2;
+  }
+
+  .has-full-scene .side--drawer .ticket {
+    margin-right: 44px;
+  }
+}
+
+.has-full-scene:has(.side--drawer) .scene.is-full .mode-switch {
+  left: calc((100% - var(--drawer)) / 2);
+  max-width: calc(100% - var(--drawer) - 24px);
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
 }
 
 .card {
@@ -171,11 +525,14 @@ button {
 .scene {
   position: sticky;
   top: 18px;
-  height: min(76vh, 720px);
-  min-height: 460px;
+  height: var(--stage-h);
   overflow: hidden;
   isolation: isolate;
   outline-offset: -3px;
+  /* A long press on a phone looks around; it must not select text or open the callout menu. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .scene canvas {
@@ -210,6 +567,44 @@ button {
   overflow: hidden;
 }
 
+/* Full screen reaches the screen edges: keep the controls clear of the notch and home bar. */
+.scene.is-full .scene__overlay {
+  top: calc(18px + env(safe-area-inset-top));
+  left: calc(22px + env(safe-area-inset-left));
+}
+
+.scene.is-full .scene__tools {
+  top: calc(16px + env(safe-area-inset-top));
+  right: calc(16px + env(safe-area-inset-right));
+}
+
+.scene.is-full .mode-switch {
+  bottom: calc(18px + env(safe-area-inset-bottom));
+}
+
+/* Phone tips after entering full screen */
+.scene__tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(22, 8, 13, 0.86);
+  backdrop-filter: blur(10px);
+  font-size: 13.5px;
+  text-align: center;
+  pointer-events: none;
+  animation: rise var(--t-base) ease-out;
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -220,7 +615,7 @@ button {
   position: absolute;
   top: 18px;
   left: 22px;
-  right: 72px;
+  right: calc(var(--tools, 96px) + 24px);
   pointer-events: none;
   text-shadow: 0 1px 12px rgba(20, 4, 10, 0.65);
 }
@@ -228,11 +623,10 @@ button {
 .scene__title {
   margin: 0;
   font-family: var(--font-display);
+  font-style: italic;
   font-weight: 400;
-  font-size: 30px;
+  font-size: 34px;
   line-height: 1;
-  letter-spacing: 0.035em;
-  text-transform: uppercase;
   animation: rise var(--t-base) ease-out;
 }
 
@@ -241,10 +635,6 @@ button {
   font-size: 13.5px;
   color: var(--text);
   opacity: 0.88;
-}
-
-.scene__overlay--tool {
-  right: 166px;
 }
 
 /* Top-right scene buttons: motion (phones) and full screen */
@@ -279,6 +669,48 @@ button {
 .icon-btn:hover {
   color: #fff;
   background: rgba(46, 18, 28, 0.9);
+}
+
+.icon-btn.is-on {
+  color: var(--accent);
+  border-color: rgba(62, 224, 192, 0.5);
+}
+
+/* Tips popover under the "?" button */
+.help {
+  position: relative;
+}
+
+.help__pop {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  width: min(290px, calc(100vw - 48px));
+  padding: 14px 18px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(22, 8, 13, 0.94);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.8);
+  font-size: 13.5px;
+  color: var(--text-muted);
+  animation: rise var(--t-fast) ease-out;
+}
+
+.help__title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 22px;
+  color: var(--text);
+}
+
+.help__pop ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 5px;
 }
 
 .scene__hint--warn {
@@ -661,17 +1093,6 @@ button {
   padding: 20px 22px 22px;
 }
 
-.info__id {
-  margin: 0 0 12px;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 58px;
-  line-height: 0.95;
-  letter-spacing: 0.02em;
-  color: var(--accent);
-  animation: rise var(--t-base) ease-out;
-}
-
 .info__list {
   margin: 0;
   display: grid;
@@ -693,19 +1114,8 @@ button {
   font-weight: 700;
 }
 
-.info__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.info__head .info__id {
-  margin-bottom: 8px;
-}
-
 .info__verdict {
-  margin: 14px 0 16px;
+  margin: 10px 0 16px;
   font-size: 15px;
   font-weight: 500;
   line-height: 1.45;
@@ -733,46 +1143,6 @@ button {
   color: var(--marquee);
   background: rgba(233, 201, 138, 0.08);
   border-color: rgba(233, 201, 138, 0.35);
-}
-
-/* Score gauge */
-.gauge {
-  position: relative;
-  width: 82px;
-  height: 82px;
-  flex: none;
-}
-
-.gauge svg {
-  width: 100%;
-  height: 100%;
-}
-
-.gauge circle {
-  fill: none;
-  stroke-width: 6;
-}
-
-.gauge__track {
-  stroke: rgba(255, 255, 255, 0.08);
-}
-
-.gauge__value {
-  stroke: var(--accent);
-  stroke-linecap: round;
-  transition: stroke-dashoffset 600ms cubic-bezier(0.3, 0.7, 0.2, 1);
-  filter: drop-shadow(0 0 4px rgba(62, 224, 192, 0.45));
-}
-
-.gauge__num {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-display);
-  font-size: 32px;
-  line-height: 1;
-  padding-top: 3px;
 }
 
 /* Score breakdown bars */
@@ -817,11 +1187,10 @@ button {
 .card__title {
   margin: 0;
   font-family: var(--font-display);
+  font-style: italic;
   font-weight: 400;
-  font-size: 22px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  line-height: 1.1;
+  font-size: 27px;
+  line-height: 1.05;
 }
 
 .switch {
@@ -972,10 +1341,11 @@ button {
 
 .tall__pct {
   display: block;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 46px;
-  line-height: 0.95;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 36px;
+  line-height: 1;
+  letter-spacing: -0.02em;
 }
 
 .tall__pct-label {
@@ -1041,10 +1411,12 @@ button {
 }
 
 .stats__item dd {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 34px;
-  line-height: 1;
+  margin: 0 0 2px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
 .stats__item dt {
@@ -1251,8 +1623,9 @@ button {
   height: 26px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.07);
-  font-family: var(--font-display);
-  font-size: 17px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 13px;
 }
 
 .offer__body {
@@ -1496,20 +1869,6 @@ button {
   color: var(--text-muted);
 }
 
-/* ---------- Tips ---------- */
-.tips {
-  padding: 14px 22px;
-  font-size: 13.5px;
-  color: var(--text-muted);
-}
-
-.tips ul {
-  margin: 0;
-  padding-left: 18px;
-  display: grid;
-  gap: 4px;
-}
-
 /* ---------- Responsive: scene on top, panels become a sheet below ---------- */
 @media (max-width: 980px) {
   .layout {
@@ -1519,7 +1878,7 @@ button {
 
   .scene {
     position: sticky;
-    top: 0;
+    top: env(safe-area-inset-top);
     z-index: 2;
     height: 56vh;
     min-height: 340px;
@@ -1527,22 +1886,68 @@ button {
     margin: -14px -14px 0;
   }
 
+  /* The panel becomes a sheet that slides up over the sticky scene; its tabs stick to the top. */
   .side {
     position: relative;
+    top: auto;
     z-index: 3;
-    margin-top: -18px;
-    padding-top: 10px;
+    height: auto;
+    margin: -18px -14px 0;
+    padding: 10px 14px 0;
+    border: 0;
     border-radius: 22px 22px 0 0;
     background: var(--page-from);
+    box-shadow: 0 -12px 30px -12px rgba(0, 0, 0, 0.6);
   }
 
   .side::before {
     content: '';
-    justify-self: center;
+    align-self: center;
+    flex: none;
     width: 44px;
     height: 4px;
     border-radius: 4px;
     background: rgba(255, 255, 255, 0.18);
+  }
+
+  .side .tabs {
+    position: sticky;
+    top: env(safe-area-inset-top);
+    z-index: 4;
+    margin: 0 -14px;
+    padding: 0 8px;
+    background: var(--page-from);
+  }
+
+  .side .tabs__thumb {
+    left: 8px;
+    width: calc((100% - 16px) / 4);
+  }
+
+  .side .tabpanel {
+    overflow: visible;
+    margin: 0;
+    padding: 0 0 24px;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .has-full-scene .side--drawer .tabpanel {
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+  }
+
+  .has-full-scene .side--drawer::before {
+    display: none;
+  }
+
+  .has-full-scene .side--drawer .tabs {
+    position: relative;
+    top: 0;
+  }
+
+  .has-full-scene .side--drawer .tabpanel {
+    overflow-y: auto;
   }
 
   .header__inner {

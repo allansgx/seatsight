@@ -1,10 +1,31 @@
 /** All interface copy lives here so it can be translated in one place. */
 export const copy = {
   brand: 'Seatsight',
-  tagline: 'Preview the view from every seat before you book.',
+  tagline: 'Know your seat before the lights go down.',
   demoNotice: 'Demo · fictional session, room and occupancy data',
   sessionLabel: 'Now showing · Room 4 · 21:30',
-  screenTitle: 'NOW SHOWING · ROOM 4',
+  /** On the cinema screen, after the countdown: follows the seat you pick. */
+  screenTitle: (id: string) => `Seat ${id}, enjoy the show`,
+
+  ticket: {
+    admit: 'Admit one',
+    session: 'Room 4 · 21:30',
+    meta: (row: string, n: number, aisle: boolean) => `Row ${row} · Seat ${n}${aisle ? ' · Aisle' : ''}`,
+    score: 'View',
+    outOf: '/100',
+    label: (id: string, score: number, verdict: string) =>
+      `Your ticket: seat ${id}, view score ${score} out of 100, ${verdict.toLowerCase()}`,
+  },
+
+  panel: {
+    label: 'Seat details',
+    tabsLabel: 'Seat details sections',
+    tabs: { pick: 'Pick', view: 'View', exit: 'Exit', sound: 'Sound' },
+    open: 'Show seat details',
+    close: 'Hide seat details',
+  },
+
+  help: { open: 'Tips', close: 'Close tips', title: 'Tips' },
 
   modes: {
     seat: 'From seat',
@@ -24,6 +45,9 @@ export const copy = {
   fullscreen: {
     enter: 'Full screen',
     exit: 'Exit full screen (Esc)',
+    rotate: 'Turn your phone sideways for a wider view.',
+    hideBars: 'Safari bars in the way? Tap ≡ next to the address, then Hide Toolbar.',
+    install: 'Or tap Share, then Add to Home Screen, for an app with no bars.',
   },
 
   overlay: {
@@ -118,7 +142,7 @@ export const copy = {
   quality: {
     title: 'View score',
     outOf: '/100',
-    labels: { great: 'Great', good: 'Good', offCenter: 'Off-center', tooClose: 'Too close' },
+    labels: { great: 'The sweet spot', good: 'Solid pick', offCenter: 'Side angle', tooClose: 'Neck workout' },
     parts: { size: 'Screen size', centring: 'Centring', neck: 'Neck comfort' },
     partsHelp: {
       size: (fov: number) => `${Math.round(fov)}° wide · ideal 45–60°`,

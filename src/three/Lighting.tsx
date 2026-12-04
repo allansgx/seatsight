@@ -1,11 +1,15 @@
 import { useLayoutEffect, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { intro } from './Intro';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import { colors } from '../design/tokens';
 import { useCinemaStore } from '../store/useCinemaStore';
 import { SCREEN_LIGHT_COLOR } from './screenMaterial';
 
 RectAreaLightUniformsLib.init();
+
+const HOUSE_LIGHTS = 1.5;
 
 /**
  * The screen is the key light (rect area light, falls off naturally with distance so the
@@ -14,14 +18,21 @@ RectAreaLightUniformsLib.init();
 export function Lighting() {
   const cfg = useCinemaStore((s) => s.cfg);
   const rect = useRef<THREE.RectAreaLight>(null);
+  const house = useRef<THREE.AmbientLight>(null);
   const cy = cfg.screen.bottomHeight + cfg.screen.height / 2;
 
   useLayoutEffect(() => {
     rect.current?.lookAt(0, cy, 20);
   }, [cy]);
 
+  // House lights: a warm wash over the whole room at load, dimmed by the intro.
+  useFrame(() => {
+    if (house.current) house.current.intensity = intro.house * HOUSE_LIGHTS;
+  });
+
   return (
     <>
+      <ambientLight ref={house} color="#ffd2b0" intensity={intro.house * HOUSE_LIGHTS} />
       <hemisphereLight args={[colors.room.ambientSky, colors.room.ambientGround, 1.7]} />
       {/* Rose back-fill: the room is mostly seen from behind the seats, so their backs must read red, not black */}
       <directionalLight position={[3, 9, 24]} intensity={1.1} color="#ff9ab8" />

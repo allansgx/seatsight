@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import { copy } from '../copy/en';
+import { barcode } from '../domain/barcode';
+import { logistics } from '../domain/logistics';
 import { viewQuality, type ViewQuality } from '../domain/viewQuality';
 import { useCinemaStore } from '../store/useCinemaStore';
 
@@ -15,37 +17,65 @@ function why(q: ViewQuality): string {
   return w.good.neck(g.neckPitch);
 }
 
-function Gauge({ score }: { score: number }) {
-  const r = 31;
-  const c = 2 * Math.PI * r;
-  return (
-    <div className="gauge" role="img" aria-label={`${copy.quality.title}: ${score} ${copy.quality.outOf}`}>
-      <svg viewBox="0 0 76 76" aria-hidden="true">
-        <circle cx="38" cy="38" r={r} className="gauge__track" />
-        <circle
-          cx="38"
-          cy="38"
-          r={r}
-          className="gauge__value"
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - score / 100)}
-          transform="rotate(-90 38 38)"
-        />
-      </svg>
-      <span className="gauge__num" aria-hidden="true">
-        {score}
-      </span>
-    </div>
-  );
-}
-
-export function SeatInfoPanel() {
+function useQuality() {
   const seat = useCinemaStore((s) => s.layout.seats[s.selected]);
   const cfg = useCinemaStore((s) => s.cfg);
   const myHeight = useCinemaStore((s) => s.myHeightCm);
   const q = useMemo(() => viewQuality(seat, cfg, myHeight), [seat, cfg, myHeight]);
-  const g = q.geometry;
+  return { seat, q };
+}
+
+function Barcode({ text }: { text: string }) {
+  const { bars, width } = useMemo(() => barcode(text), [text]);
+  return (
+    <svg className="ticket__code" viewBox={`0 0 ${width} 10`} preserveAspectRatio="none" aria-hidden="true">
+      {bars.map((b) => (
+        <rect key={b.x} x={b.x} y={0} width={b.w} height={10} />
+      ))}
+    </svg>
+  );
+}
+
+/**
+ * The selected seat as a printed ticket: always on show above the panel tabs. A new seat prints
+ * a new ticket (the key remounts it, which replays the print animation).
+ */
+export function SeatTicket() {
+  const { seat, q } = useQuality();
+  const layout = useCinemaStore((s) => s.layout);
+  const cfg = useCinemaStore((s) => s.cfg);
+  const occupied = useCinemaStore((s) => s.occupied);
+  const aisle = useMemo(() => logistics(layout, cfg, seat, occupied).aisleSeat, [layout, cfg, seat, occupied]);
   const warn = q.label === 'tooClose' || q.label === 'offCenter';
+  const verdict = copy.quality.labels[q.label];
+  const t = copy.ticket;
+
+  return (
+    <section className="ticket" key={seat.id} aria-label={t.label(seat.id, q.score, verdict)}>
+      <div className="ticket__main" aria-hidden="true">
+        <p className="ticket__kicker">
+          {t.admit} · {t.session}
+        </p>
+        <p className="ticket__seat">{seat.id}</p>
+        <p className="ticket__meta">{t.meta(seat.row, seat.number, aisle)}</p>
+        <p className={`ticket__verdict${warn ? ' is-warn' : ''}`}>{verdict}</p>
+      </div>
+      <div className="ticket__stub" aria-hidden="true">
+        <span className="ticket__score-label">{t.score}</span>
+        <span className="ticket__score">
+          {q.score}
+          <small>{t.outOf}</small>
+        </span>
+        <Barcode text={seat.id} />
+      </div>
+    </section>
+  );
+}
+
+/** "View" tab: why the seat scores what it does, part by part. */
+export function SeatInfoPanel() {
+  const { q } = useQuality();
+  const g = q.geometry;
 
   const parts = [
     { key: 'size', value: q.parts.size, help: copy.quality.partsHelp.size(g.horizontalFov) },
@@ -55,16 +85,9 @@ export function SeatInfoPanel() {
 
   return (
     <section className="card info" aria-labelledby="info-title">
-      <div className="info__head">
-        <div>
-          <h2 id="info-title" className="info__id" key={seat.id}>
-            {seat.id}
-          </h2>
-          <span className={`chip${warn ? ' chip--warn' : ''}`}>{copy.quality.labels[q.label]}</span>
-        </div>
-        <Gauge score={q.score} />
-      </div>
-
+      <h2 id="info-title" className="card__title">
+        {copy.quality.title}
+      </h2>
       <p className="info__verdict" aria-live="polite">
         {why(q)}
       </p>
@@ -84,14 +107,6 @@ export function SeatInfoPanel() {
       </ul>
 
       <dl className="info__list">
-        <div>
-          <dt>{copy.info.row}</dt>
-          <dd>{seat.row}</dd>
-        </div>
-        <div>
-          <dt>{copy.info.seat}</dt>
-          <dd>{seat.number}</dd>
-        </div>
         <div>
           <dt>{copy.info.distance}</dt>
           <dd>{copy.info.meters(g.distance)}</dd>

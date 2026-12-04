@@ -2,12 +2,12 @@ import { useEffect, useMemo } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { copy } from '../copy/en';
-import { colors, fonts } from '../design/tokens';
+import { colors, fontFaces, fonts } from '../design/tokens';
 import { floorYAt } from '../domain/layout';
 import { useCinemaStore } from '../store/useCinemaStore';
 import { mergedBoxes } from './geometry';
 
-/** Lit sign drawn with the display font, redrawn once the webfont has loaded. */
+/** Lit sign in the mono face (ticket print), redrawn once the webfont has loaded. */
 function createSignTexture(text: string, onReady: () => void): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -19,19 +19,27 @@ function createSignTexture(text: string, onReady: () => void): THREE.CanvasTextu
     const ctx = canvas.getContext('2d')!;
     ctx.fillStyle = colors.room.signPlate;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.font = `112px ${fonts.display}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    if ('letterSpacing' in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '10px';
+    if ('letterSpacing' in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '6px';
+    // Shrink long signs ("EXIT · WC") to fit the plate.
+    let size = 96;
+    ctx.font = `500 ${size}px ${fonts.mono}`;
+    const room = canvas.width - 56;
+    const w = ctx.measureText(text).width;
+    if (w > room) {
+      size = Math.floor((size * room) / w);
+      ctx.font = `500 ${size}px ${fonts.mono}`;
+    }
     ctx.shadowColor = colors.room.signText;
     ctx.shadowBlur = 22;
     ctx.fillStyle = colors.room.signText;
-    ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 6);
+    ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 4);
     tex.needsUpdate = true;
     onReady();
   };
   draw();
-  document.fonts?.load(`112px "Bebas Neue"`).then(draw).catch(() => undefined);
+  document.fonts?.load(`500 96px ${fontFaces.mono}`).then(draw).catch(() => undefined);
   return tex;
 }
 

@@ -1,30 +1,23 @@
+import { useEffect } from 'react';
 import { Header } from './ui/Header';
 import { SceneCard } from './ui/SceneCard';
-import { SeatMap } from './ui/SeatMap';
-import { SeatInfoPanel } from './ui/SeatInfoPanel';
-import { Tips } from './ui/Tips';
-import { TallPersonCard } from './ui/TallPersonCard';
-import { LogisticsCard } from './ui/LogisticsCard';
-import { CrowdCard } from './ui/CrowdCard';
-import { GroupCard } from './ui/GroupCard';
-import { SoundCard } from './ui/SoundCard';
+import { SidePanel } from './ui/SidePanel';
 
 export function App() {
+  // The 3D intro dims the house lights as soon as the room is drawn; if 3D never starts
+  // (no WebGL), they still go down.
+  useEffect(() => {
+    const id = window.setTimeout(() => document.documentElement.classList.add('lights-down'), 3000);
+    return () => window.clearTimeout(id);
+  }, []);
+
   return (
     <div className="page">
+      <div className="house-lights" aria-hidden="true" />
       <Header />
       <main className="layout">
         <SceneCard />
-        <aside className="side" aria-label="Seat details">
-          <SeatMap />
-          <GroupCard />
-          <CrowdCard />
-          <SeatInfoPanel />
-          <LogisticsCard />
-          <SoundCard />
-          <TallPersonCard />
-          <Tips />
-        </aside>
+        <SidePanel />
       </main>
     </div>
   );
