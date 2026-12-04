@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { colors } from '../design/tokens';
 import { useCinemaStore } from '../store/useCinemaStore';
@@ -16,7 +16,28 @@ const flat = (color: string) => {
   return cache.get(key)!;
 };
 
-/** Floor, stadium tiers, walls with angled panels, ceiling, stage and aisle lights. */
+/** Ceiling beams and downlights (metres). */
+const CEILING = { firstBeam: 1.6, beamStep: 2.3, beamWidth: 0.42, beamDrop: 0.32, lightStep: 3.1, lightRadius: 0.045 };
+
+/** Small dim lamps set into the ceiling: one instanced draw call. */
+function Downlights({ points }: { points: [number, number, number][] }) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const m = new THREE.Matrix4();
+    const down = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0));
+    const one = new THREE.Vector3(1, 1, 1);
+    points.forEach((p, i) => ref.current!.setMatrixAt(i, m.compose(new THREE.Vector3(...p), down, one)));
+    ref.current!.instanceMatrix.needsUpdate = true;
+  }, [points]);
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, points.length]} key={points.length}>
+      <circleGeometry args={[CEILING.lightRadius, 12]} />
+      <meshBasicMaterial color={colors.room.downlight} toneMapped={false} />
+    </instancedMesh>
+  );
+}
+
+/** Floor, stadium tiers, walls with angled panels, ceiling with beams and downlights, stage and aisle lights. */
 export function Room() {
   const cfg = useCinemaStore((s) => s.cfg);
   const layout = useCinemaStore((s) => s.layout);
@@ -104,6 +125,23 @@ export function Room() {
     return list;
   }, [D, halfW, cfg.exits, cfg.restrooms]);
 
+  // Ceiling: beams across the room catch the screen's light, so the ceiling reads as one (a flat
+  // dark plane looked like an open sky), with a row of small dim downlights between each pair.
+  const { beams, downlights } = useMemo(() => {
+    const parts: { size: [number, number, number]; pos: [number, number, number] }[] = [];
+    const lights: [number, number, number][] = [];
+    const zs: number[] = [];
+    for (let z = CEILING.firstBeam; z < D - 0.6; z += CEILING.beamStep) zs.push(z);
+    zs.forEach((z, i) => {
+      parts.push({ size: [W, CEILING.beamDrop, CEILING.beamWidth], pos: [0, H - CEILING.beamDrop / 2, z] });
+      const next = zs[i + 1] ?? D;
+      const mid = (z + next) / 2;
+      if (next - z < 1) return;
+      for (let x = -halfW + CEILING.lightStep / 2; x < halfW; x += CEILING.lightStep) lights.push([x, H - 0.01, mid]);
+    });
+    return { beams: mergedBoxes(parts), downlights: lights };
+  }, [W, D, H, halfW]);
+
   const stageTop = cfg.stage.height;
   const stage = useMemo(
     () => mergedBoxes([{ size: [W, stageTop, cfg.stage.depth], pos: [0, stageTop / 2, cfg.stage.depth / 2] }]),
@@ -135,6 +173,8 @@ export function Room() {
       <mesh position={[0, H, D / 2]} rotation={[Math.PI / 2, 0, 0]} material={flat(colors.room.ceiling)}>
         <planeGeometry args={[W, D]} />
       </mesh>
+      <mesh geometry={beams} material={shaded(colors.room.ceilingBeam)} />
+      <Downlights points={downlights} />
 
       {/* Angled wall panels */}
       {panels.map((p, i) => (

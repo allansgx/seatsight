@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { eyePosition, seatedEyeHeight, type RoomLayout, type Seat } from '../../domain/layout';
 import type { CameraMode } from '../../store/useCinemaStore';
-import { keepInRoom, type RoomSize } from '../../domain/cameraBounds';
+import { keepInRoom, rideWalls, type RoomSize } from '../../domain/cameraBounds';
 
 export interface Pose {
   position: THREE.Vector3;
@@ -32,9 +32,15 @@ export function seatFovFor(aspect: number): number {
   return THREE.MathUtils.clamp(v, SEAT_FOV, 88);
 }
 
-/** Orbit limits per mode. The room itself also bounds both (keepInRoom), so the polar limits are loose. */
+/**
+ * Orbit limits per mode. The room itself also bounds both, so the polar limits are loose. The room
+ * view's distance is set by the walls (rideWalls), so its controls' distance limits stay out of the
+ * way: there, zooming narrows the field of view instead, from the pose's FOV down to ROOM_FOV_MIN.
+ */
+export const ROOM_FOV = 54;
+export const ROOM_FOV_MIN = 20;
 export const ORBIT_LIMITS = {
-  room: { minDistance: 3, maxDistance: 12, minPolarAngle: 0.05, maxPolarAngle: 1.42 },
+  room: { minDistance: 0.5, maxDistance: 40, minPolarAngle: 0.05, maxPolarAngle: 1.42 },
   me: { minDistance: 1.2, maxDistance: 8, minPolarAngle: 0.05, maxPolarAngle: 1.38 },
 } as const;
 
@@ -47,11 +53,10 @@ export function poseFor(
   heightCm: number,
 ): Pose {
   const pose = rawPose(mode, seat, layout, seatFov, heightCm);
-  if (mode !== 'seat') {
-    // Orbit poses start inside the room: from a back row, "See me" would sit behind the back wall.
-    const p = keepInRoom(room, layout, pose.target, pose.position);
-    pose.position.set(p.x, p.y, p.z);
-  }
+  // Orbit poses start inside the room: from a back row, "See me" would sit behind the back wall.
+  // The room view starts on the walls, where it stays.
+  if (mode === 'me') pose.position.copy(keepInRoom(room, layout, pose.target, pose.position));
+  if (mode === 'room') pose.position.copy(rideWalls(room, layout, pose.target, pose.position));
   return pose;
 }
 
@@ -71,7 +76,7 @@ function rawPose(mode: CameraMode, seat: Seat, layout: RoomLayout, seatFov: numb
     const offset = new THREE.Vector3(side * 1.3, 2.5, 5.2).applyAxisAngle(up, seat.yaw);
     return { position: target.clone().add(offset), target, fov: 50 };
   }
-  // Pivot at head height over the middle rows: from up front it frames the room; from the back,
-  // brought down low, it looks across the heads at the screen.
-  return { position: new THREE.Vector3(-7.9, 9.0, 2.4), target: new THREE.Vector3(0.6, 2.4, 10.6), fov: 54 };
+  // Pivot at head height over the middle rows: from the front corner it frames the room; from the
+  // back, brought down low, it looks across the heads at the screen.
+  return { position: new THREE.Vector3(-7.9, 9.0, 2.4), target: new THREE.Vector3(0.6, 2.4, 10.6), fov: ROOM_FOV };
 }

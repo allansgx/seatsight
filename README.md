@@ -13,7 +13,7 @@
 | | |
 |---|---|
 | ![First-person view from the seat](docs/seat-view.jpg) | **From seat.** First-person view at your own eye height. Drag (or use the arrow keys) to look around, scroll or pinch to zoom. On a phone, turn on **Motion** and move the device to look around. The button in the corner (or F11 on a desktop) takes any view to full screen (Esc to leave), where the seat panel opens as a drawer over the scene; the **?** button lists the controls. |
-| ![The whole room from above, with the lit route to the exit](docs/exit-route.jpg) | **Whole room.** Orbit all the way round the auditorium, behind the seats too (the camera stays inside the room), and click any free seat. The crowd slider fills the room in arrival order; **Light my way out** draws floor lights from your seat to the nearest door. |
+| ![The whole room from above, with the lit route to the exit](docs/exit-route.jpg) | **Whole room.** Orbit all the way round the auditorium, behind the seats too: the camera rides the walls, so it always takes in the whole room (zooming narrows the lens, and turning lets the zoom go). Click any free seat. The crowd slider fills the room in arrival order; **Light my way out** draws floor lights from your seat to the nearest door. |
 | ![Third-person view of your avatar in the seat](docs/see-me.jpg) | **See me.** A third-person view of you in the seat, scaled to the height you set. |
 | ![A tall person seated in front, partly covering the screen](docs/tall-person.jpg) | **Height check.** Set your own height, then seat someone tall in front of you and see exactly how much of the screen and the subtitle band they hide. |
 
@@ -34,7 +34,8 @@ Each seat also gets:
 
 The idea behind the look is the cinema ticket and the moment before the film starts.
 
-- **Opening:** the page loads with the house lights on and the curtain closed. The lights dim, the curtain opens and a film-leader countdown (3, 2, 1) runs on the screen before the film fades in. The film's title names the seat you're looking from. With reduced motion it starts straight on the film.
+- **Opening:** the page loads with the house lights on and the curtain closed. The lights dim, the curtain opens and a film-leader countdown (3, 2, 1) runs on the screen before the film fades in. For a few seconds, and again each time you pick a seat, the film's title names the seat you're looking from. With reduced motion it starts straight on the film.
+- **The film lights the room:** a day in the hills, night, dawn, sunset and dusk, fading one into the next. The screen lights the auditorium in the colour of what is showing (warm at sunset, blue at night), and the projector beam and the stage spill follow it.
 - **Type:** Fredoka, a rounded sans in semibold, for titles; IBM Plex Mono for numbers, codes and the exit signs (like print on a ticket), DM Sans for text.
 - **Details:** a header set like opening credits (the dot of the "i" in the name is your seat, in teal), light film grain on the background, perforated lines between sections, and a cream paper ticket with a tear-off stub and a barcode drawn from the seat code.
 - **Palette:** wine, burgundy and plum, with teal as the only accent.
@@ -63,7 +64,7 @@ All of this lives in [`src/domain/`](src/domain) as pure functions with Vitest t
 - Keyboard focus in the grid highlights the same seat in 3D, and picking a seat in 3D moves the grid's focus.
 - The panel tabs follow the ARIA tabs pattern: the arrow keys move between them, Home/End jump to the first and last.
 - A "Skip to the seat map" link (it opens the Pick tab), visible focus rings, and live regions for changes in the scene and the occupancy.
-- `prefers-reduced-motion` skips the opening, gives instant camera moves and a still film.
+- `prefers-reduced-motion` skips the opening, gives instant camera moves and a still film (a night frame, without the title).
 - If WebGL fails, the seat map and the whole panel still work.
 
 ## Performance

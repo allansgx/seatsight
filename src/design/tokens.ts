@@ -37,6 +37,8 @@ export const colors = {
     wallPanels: ['#6d2840', '#7a3049', '#612338'],
     frontWall: '#3a1220',
     ceiling: '#240a13',
+    ceilingBeam: '#4a1a2a', // catches the screen's light so the ceiling reads
+    downlight: '#e6c29a', // small warm lamps in the ceiling
     floor: '#4a1424',
     tier: '#56182b',
     tierRiser: '#30101b',
