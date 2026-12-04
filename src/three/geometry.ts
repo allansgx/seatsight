@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { PERSON } from '../domain/body';
 
 /**
  * Bakes a stylised "illustration" shading into vertex colours: top faces bright,
@@ -74,18 +75,99 @@ export function createSeatGeometry(seatPitch: number): THREE.BufferGeometry {
   ]);
 }
 
-/** Blocky seated figure for "See me", facing -z, origin on the floor at the seat centre. */
+/* ---------- People: a faceted bust, the same for the audience, the tall person, you and your group ----------
+   Drawn with flatShading, so the facets catch the room's light. The proportions stay inside the
+   sphere (head and hair) and cylinder (torso) that the occlusion maths uses (PERSON, domain/body). */
+
+/** Head shape: an icosahedron a little narrow and tall, lowered so the hair's top stays at PERSON.hairR. */
+const HEAD_SCALE = new THREE.Vector3(0.94, 1.08, 1);
+const HEAD_DROP = PERSON.hairR * (HEAD_SCALE.y - 1);
+/** The hair covers the faces of a cap tilted back: the back of the head, never the face. */
+const HAIR_TILT = 0.5;
+
+/** Torso as a lathe, base to neck (radius, height in metres): sloping shoulders, 7 facets. */
+const TORSO_PROFILE: [number, number][] = [
+  [PERSON.torsoRBottom, 0],
+  [0.205, 0.3],
+  [0.19, 0.42],
+  [PERSON.torsoRTop, 0.5],
+  [0.08, 0.55],
+  [0.055, 0.58],
+  [0, 0.58],
+];
+
+function facetedHead(r: number): THREE.BufferGeometry {
+  const g = new THREE.IcosahedronGeometry(r, 1);
+  g.scale(HEAD_SCALE.x, HEAD_SCALE.y, HEAD_SCALE.z);
+  g.translate(0, -HEAD_DROP, 0);
+  return g;
+}
+
+/**
+ * The hair: the head's own icosahedron, a little larger, keeping only the faces of the cap.
+ * Same facets as the head, so the two never cut through each other.
+ */
+function facetedHair(): THREE.BufferGeometry {
+  const ico = facetedHead(PERSON.hairR);
+  const pos = ico.getAttribute('position');
+  const up = new THREE.Vector3(0, Math.cos(HAIR_TILT), Math.sin(HAIR_TILT));
+  const a = new THREE.Vector3();
+  const keep: number[] = [];
+  for (let t = 0; t < pos.count; t += 3) {
+    const c = new THREE.Vector3();
+    for (let k = 0; k < 3; k++) c.add(a.fromBufferAttribute(pos, t + k));
+    // Face centre, measured from the head's centre (undo the drop).
+    c.divideScalar(3).y += HEAD_DROP;
+    if (c.dot(up) > -0.12 * PERSON.hairR) {
+      for (let k = 0; k < 3; k++) keep.push(pos.getX(t + k), pos.getY(t + k), pos.getZ(t + k));
+    }
+  }
+  ico.dispose();
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(keep, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+/**
+ * One seated person in parts, for instancing. The torso's origin is its base (place it at
+ * PERSON.torsoY0); the head and hair are centred on the head (place them at PERSON.headY).
+ */
+export function createPersonParts() {
+  const torso = new THREE.LatheGeometry(
+    TORSO_PROFILE.map(([r, y]) => new THREE.Vector2(r, y)),
+    7,
+  );
+  return { torso, head: facetedHead(PERSON.headR), hair: facetedHair() };
+}
+
+/** How a part sits on the seat: the torso leans back a touch and is flatter front to back. */
+export const TORSO_POSE = { pos: [0, PERSON.torsoY0, PERSON.torsoBack], rotX: 0.08, scale: [1, 1, 0.8] } as const;
+export const HEAD_POSE = { pos: [0, PERSON.headY, PERSON.headBack] } as const;
+
+/**
+ * The same person as one mesh, for "See me" and your group: facing -z, origin on the floor at the
+ * seat centre. The hair is a shade darker (vertex colour), so the head still reads in one colour.
+ */
 export function createAvatarGeometry(): THREE.BufferGeometry {
-  return mergedBoxes([
-    { size: [0.36, 0.5, 0.22], pos: [0, 0.75, 0.12], rotX: 0.1 }, // torso
-    { size: [0.25, 0.27, 0.25], pos: [0, 1.14, 0.14] }, // head: top ~12 cm above the eyes
-    { size: [0.15, 0.13, 0.44], pos: [-0.1, 0.52, -0.12] }, // thigh L
-    { size: [0.15, 0.13, 0.44], pos: [0.1, 0.52, -0.12] }, // thigh R
-    { size: [0.13, 0.45, 0.14], pos: [-0.1, 0.26, -0.33], shade: 0.85 }, // shin L
-    { size: [0.13, 0.45, 0.14], pos: [0.1, 0.26, -0.33], shade: 0.85 }, // shin R
-    { size: [0.09, 0.09, 0.36], pos: [-0.25, 0.66, -0.02], shade: 0.9 }, // forearm L on armrest
-    { size: [0.09, 0.09, 0.36], pos: [0.25, 0.66, -0.02], shade: 0.9 }, // forearm R
-    { size: [0.09, 0.3, 0.1], pos: [-0.23, 0.82, 0.12], shade: 0.9 }, // upper arm L
-    { size: [0.09, 0.3, 0.1], pos: [0.23, 0.82, 0.12], shade: 0.9 }, // upper arm R
-  ]);
+  const parts = createPersonParts();
+  const place = (g: THREE.BufferGeometry, tone: number, torso = false) => {
+    const flat = new THREE.BufferGeometry();
+    const src = g.index ? g.toNonIndexed() : g;
+    flat.setAttribute('position', src.getAttribute('position').clone());
+    if (torso) {
+      flat.scale(...TORSO_POSE.scale);
+      flat.rotateX(TORSO_POSE.rotX);
+      flat.translate(...TORSO_POSE.pos);
+    } else {
+      flat.translate(...HEAD_POSE.pos);
+    }
+    const n = flat.getAttribute('position').count;
+    flat.setAttribute('color', new THREE.Float32BufferAttribute(new Array(n * 3).fill(tone), 3));
+    return flat;
+  };
+  const merged = mergeGeometries([place(parts.torso, 1, true), place(parts.head, 1), place(parts.hair, 0.72)], false)!;
+  merged.computeVertexNormals();
+  Object.values(parts).forEach((g) => g.dispose());
+  return merged;
 }

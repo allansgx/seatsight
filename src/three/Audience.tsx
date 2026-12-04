@@ -3,11 +3,11 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { colors } from '../design/tokens';
 import { personLook } from '../domain/occupancy';
-import { PERSON } from '../domain/body';
 import { seatInFront } from '../domain/occlusion';
 import { useCinemaStore } from '../store/useCinemaStore';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { crowdSync } from './crowdSync';
+import { createPersonParts, HEAD_POSE, TORSO_POSE } from './geometry';
 
 const pick = <T,>(list: readonly T[], r: number) => list[Math.floor(r * list.length) % list.length];
 
@@ -24,7 +24,7 @@ const easeOutBack = (x: number) => {
 const smooth = (x: number) => x * x * (3 - 2 * x);
 
 /**
- * Seated audience: rounded torso, sphere head and a hair cap, one InstancedMesh each.
+ * Seated audience: the faceted bust (torso, head, hair cap from geometry.ts), one InstancedMesh each.
  * When the occupancy changes, people drop into (or rise out of) their seats in a wave,
  * in arrival order, so the room visibly fills and empties.
  */
@@ -44,15 +44,7 @@ export function Audience() {
   const headRef = useRef<THREE.InstancedMesh>(null);
   const hairRef = useRef<THREE.InstancedMesh>(null);
 
-  const geos = useMemo(() => {
-    const torso = new THREE.CylinderGeometry(PERSON.torsoRTop, PERSON.torsoRBottom, PERSON.torsoH, 16, 1);
-    torso.translate(0, PERSON.torsoH / 2, 0);
-    const head = new THREE.SphereGeometry(PERSON.headR, 28, 18);
-    // Hair: upper part of a slightly larger sphere, tilted back.
-    const hair = new THREE.SphereGeometry(PERSON.hairR, 28, 12, 0, Math.PI * 2, 0, Math.PI * 0.56);
-    hair.rotateX(0.5); // tilt the cap backwards: covers the back of the head, leaves the face
-    return { torso, head, hair };
-  }, []);
+  const geos = useMemo(createPersonParts, []);
 
   const looks = useMemo(() => seats.map((s) => personLook(s.index, seed)), [seats, seed]);
 
@@ -91,14 +83,14 @@ export function Audience() {
       seat.scale.setScalar(look.height * Math.max(0.001, grow));
       seat.updateMatrix();
 
-      part.position.set(0, PERSON.torsoY0, PERSON.torsoBack);
-      part.rotation.set(0.08, 0, 0);
-      part.scale.set(1, 1, 0.8);
+      part.position.set(...TORSO_POSE.pos);
+      part.rotation.set(TORSO_POSE.rotX, 0, 0);
+      part.scale.set(...TORSO_POSE.scale);
       part.updateMatrix();
       torsoM.setMatrixAt(n, m.multiplyMatrices(seat.matrix, part.matrix));
       torsoM.setColorAt(n, c.set(pick(colors.audience.shirt, look.shirt)));
 
-      part.position.set(0, PERSON.headY, PERSON.headBack);
+      part.position.set(...HEAD_POSE.pos);
       part.rotation.set(0, 0, look.lean);
       part.scale.setScalar(1);
       part.updateMatrix();
@@ -190,13 +182,13 @@ export function Audience() {
   return (
     <group>
       <instancedMesh ref={torsoRef} args={[geos.torso, undefined, max]} raycast={noRaycast}>
-        <meshStandardMaterial roughness={0.85} />
+        <meshStandardMaterial roughness={0.85} flatShading />
       </instancedMesh>
       <instancedMesh ref={headRef} args={[geos.head, undefined, max]} raycast={noRaycast}>
-        <meshStandardMaterial roughness={0.6} />
+        <meshStandardMaterial roughness={0.6} flatShading />
       </instancedMesh>
       <instancedMesh ref={hairRef} args={[geos.hair, undefined, max]} raycast={noRaycast}>
-        <meshStandardMaterial roughness={0.75} />
+        <meshStandardMaterial roughness={0.75} flatShading />
       </instancedMesh>
     </group>
   );
