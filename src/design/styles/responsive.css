@@ -1,0 +1,119 @@
+/* ---------- Responsive: scene on top, panels become a sheet below ---------- */
+@media (max-width: 980px) {
+  .layout {
+    grid-template-columns: 1fr;
+    padding: 14px 14px 40px;
+  }
+
+  .scene {
+    position: sticky;
+    top: env(safe-area-inset-top);
+    z-index: 2;
+    height: 56vh;
+    min-height: 340px;
+    border-radius: 0 0 var(--r-card) var(--r-card);
+    margin: -14px -14px 0;
+  }
+
+  /* The panel becomes a sheet that slides up over the sticky scene; its tabs stick to the top. */
+  .side {
+    position: relative;
+    top: auto;
+    z-index: 3;
+    height: auto;
+    margin: -18px -14px 0;
+    padding: 10px 14px 0;
+    border: 0;
+    border-radius: 22px 22px 0 0;
+    background: var(--page-from);
+    box-shadow: 0 -12px 30px -12px rgba(0, 0, 0, 0.6);
+  }
+
+  .side::before {
+    content: '';
+    align-self: center;
+    flex: none;
+    width: 44px;
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  .side .tabs {
+    position: sticky;
+    top: env(safe-area-inset-top);
+    z-index: 4;
+    margin: 0 -14px;
+    padding: 0 8px;
+    background: var(--page-from);
+  }
+
+  .side .tabs__thumb {
+    left: 8px;
+    width: calc((100% - 16px) / 4);
+  }
+
+  .side .tabpanel {
+    overflow: visible;
+    margin: 0;
+    padding: 0 0 24px;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .has-full-scene .side--drawer .tabpanel {
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+  }
+
+  .has-full-scene .side--drawer::before {
+    display: none;
+  }
+
+  .has-full-scene .side--drawer .tabs {
+    position: relative;
+    top: 0;
+  }
+
+  .has-full-scene .side--drawer .tabpanel {
+    overflow-y: auto;
+  }
+
+  .header__inner {
+    padding: 14px 16px 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .header__meta {
+    justify-content: flex-start;
+  }
+
+  .scene__title {
+    font-size: 24px;
+  }
+
+  .mode-switch {
+    bottom: 12px;
+  }
+
+  .mode-switch__btn {
+    min-width: 0;
+    padding: 9px 13px;
+    font-size: 13.5px;
+  }
+
+  .brand__tagline {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

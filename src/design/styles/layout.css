@@ -1,0 +1,27 @@
+/* ---------- Layout ---------- */
+/* Scene and panel share one height that fills the window under the header, so the page itself
+   doesn't scroll on a desktop; the panel's tabs hold the rest. */
+.layout {
+  --stage-h: clamp(540px, calc(100dvh - 168px), 820px);
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 24px 28px 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 384px;
+  gap: 22px;
+  align-items: start;
+}
+
+.side {
+  position: sticky;
+  top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: var(--stage-h);
+  padding: 12px;
+  background: linear-gradient(180deg, var(--surface-hi), var(--surface));
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.7);
+}

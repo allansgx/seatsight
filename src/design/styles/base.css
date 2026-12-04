@@ -1,0 +1,89 @@
+/* Values come from tokens.ts via applyCssVariables(); fallbacks only guard the first paint. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+/* viewport-fit=cover: keep the page clear of the notch (landscape) and the installed app's status bar. */
+.page {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+
+/* Film grain: a static noise tile over the wine gradient, so the page isn't a flat colour.
+   Painted once by the browser; costs nothing per frame. */
+body {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .92 0 0 0 0 .9 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E")
+      fixed,
+    radial-gradient(120% 80% at 50% 0%, var(--page-to, #2a0d14) 0%, var(--page-from, #14080b) 62%) fixed,
+    var(--page-from, #14080b);
+  color: var(--text, #f6e9e6);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* House lights: the page opens with a warm wash from the ceiling, which fades as the room's
+   lights go down (html.lights-down, set by the 3D intro). */
+.house-lights {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: radial-gradient(110% 70% at 50% -10%, rgba(255, 214, 176, 0.3), rgba(255, 196, 160, 0.08) 55%, transparent 80%);
+  mix-blend-mode: screen;
+  transition: opacity 1.8s cubic-bezier(0.45, 0, 0.55, 1) 0.5s;
+}
+
+.lights-down .house-lights {
+  opacity: 0;
+  visibility: hidden; /* once faded, no blend layer left over the page */
+  transition: opacity 1.8s cubic-bezier(0.45, 0, 0.55, 1) 0.5s, visibility 0s 2.3s;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 50;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform var(--t-fast) ease;
+}
+
+.skip-link:focus-visible {
+  transform: none;
+  outline-color: #fff;
+}

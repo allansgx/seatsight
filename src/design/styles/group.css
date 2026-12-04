@@ -1,0 +1,169 @@
+/* ---------- Group ---------- */
+.group {
+  padding: 18px 22px 20px;
+}
+
+.group .pills {
+  margin-top: 12px;
+  justify-content: space-between;
+}
+
+.group .pills__btn {
+  flex: 1;
+}
+
+.group__note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.group__note--warn {
+  color: var(--marquee);
+}
+
+.group__you {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(62, 224, 192, 0.06);
+  border: 1px solid rgba(62, 224, 192, 0.25);
+}
+
+.group__you-head,
+.offer__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.group__you-head strong,
+.offer__head strong {
+  font-size: 15px;
+}
+
+.group__you-label {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.group__score {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.group__facts {
+  display: block;
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.group__seats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.seat-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.25);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--t-fast) ease, color var(--t-fast) ease;
+}
+
+.seat-chip:hover:not(.is-active) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.seat-chip.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.group__subtitle {
+  margin: 16px 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.offers {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.offer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.2);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--t-fast) ease, border-color var(--t-fast) ease;
+}
+
+.offer:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 228, 232, 0.2);
+}
+
+.offer.is-mine {
+  border-color: rgba(62, 224, 192, 0.45);
+}
+
+.offer__rank {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.offer__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.offer__head .chip {
+  margin-left: auto;
+  padding: 1px 8px;
+  font-size: 11px;
+}
+
+.group__hint {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--text-faint);
+}
+
+.seat--group {
+  --c: var(--accent-soft);
+}
+
+/* A suggestion hovered in the group card: a light ring that reads on any seat colour. */
+.seat.is-offered {
+  box-shadow: 0 0 0 2px var(--seat-preview);
+  z-index: 1;
+}

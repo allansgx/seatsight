@@ -1,0 +1,51 @@
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.06);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background var(--t-fast) ease, transform var(--t-fast) ease, box-shadow var(--t-fast) ease;
+}
+
+.btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+.btn--primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-ink);
+  box-shadow: 0 0 22px -6px rgba(62, 224, 192, 0.6);
+}
+
+.btn--primary:hover {
+  background: #5ef0d2;
+}
+
+.btn--on {
+  border-color: rgba(62, 224, 192, 0.5);
+  color: var(--accent);
+  background: rgba(62, 224, 192, 0.08);
+}
+
+.btn--ghost[aria-pressed='true'] {
+  border-color: rgba(233, 201, 138, 0.45);
+  color: var(--marquee);
+}

@@ -1,0 +1,118 @@
+/* ---------- Ticket: the selected seat, printed ---------- */
+.ticket {
+  --paper: #f3e6dc;
+  --ink: #2a0a13;
+  --ink-soft: #7b4b55;
+  --stub: 116px;
+  --notch: 9px;
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--stub);
+  color: var(--ink);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .1 0 0 0 0 .15 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, #f8eee6, var(--paper) 55%, #e9d5c9);
+  border-radius: 12px;
+  /* Two half-moon cuts where the stub tears off: one layer per edge, each covering half the ticket. */
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+  animation: ticket-print 560ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* A new seat prints a new ticket: it feeds down out of the slot. */
+@keyframes ticket-print {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-16px);
+  }
+  to {
+    clip-path: inset(0);
+    transform: none;
+  }
+}
+
+.ticket p {
+  margin: 0;
+}
+
+.ticket__main {
+  padding: 13px 16px 14px;
+  min-width: 0;
+}
+
+.ticket__kicker,
+.ticket__meta,
+.ticket__score-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.ticket__seat {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 62px;
+  line-height: 0.92;
+  margin: 6px 0 2px !important;
+}
+
+.ticket__meta {
+  letter-spacing: 0.08em;
+}
+
+/* The verdict, stamped on at a slight angle. */
+.ticket__verdict {
+  display: inline-block;
+  margin-top: 9px !important;
+  padding: 1px 9px 2px;
+  border: 1.5px solid currentColor;
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1.2;
+  color: #a3223b;
+  transform: rotate(-2.5deg);
+  transform-origin: left center;
+}
+
+.ticket__verdict.is-warn {
+  color: #8a5a12;
+}
+
+.ticket__stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 14px 12px 12px;
+  border-left: 2px dashed rgba(42, 10, 19, 0.22);
+}
+
+.ticket__score {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.ticket__score small {
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+}
+
+.ticket__code {
+  width: 100%;
+  height: 34px;
+  fill: var(--ink);
+}

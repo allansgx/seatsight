@@ -9,6 +9,7 @@
 - `src/three/`: R3F components. Seats/people use InstancedMesh; colours via `setColorAt`.
 - `src/ui/`: 2D interface. All copy comes from `src/copy/en.ts`.
 - `src/design/tokens.ts`: every colour, font, radius and timing. CSS reads them as variables.
+- `src/design/styles/`: one CSS file per part of the page; `global.css` only `@import`s them. The import order is the cascade order: put new rules in the file of their part, and phone/tablet overrides in `responsive.css`, which stays last.
 
 ## Visual rules
 - Stylised low-poly, flat colours, baked per-face shading (`shadeByNormal`). No external models or images.

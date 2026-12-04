@@ -1,0 +1,183 @@
+/* ---------- Seat map ---------- */
+.seatmap {
+  padding: 18px 18px 16px;
+}
+
+.seatmap__screen {
+  position: relative;
+  height: 34px;
+  margin: 0 18px 10px;
+  text-align: center;
+}
+
+.seatmap__screen::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 26px;
+  border-top: 3px solid #f3e2da;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  filter: drop-shadow(0 -2px 6px rgba(243, 226, 218, 0.35));
+}
+
+.seatmap__screen span {
+  position: relative;
+  top: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.seatmap__rows {
+  display: grid;
+  gap: 7px;
+}
+
+.seatmap__row {
+  display: grid;
+  grid-template-columns: 14px 1fr 1fr 14px;
+  gap: 10px;
+  align-items: center;
+}
+
+.seatmap__label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.seatmap__row:nth-child(-n + 4) .seatmap__label {
+  color: var(--marquee);
+}
+
+.seatmap__block {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.seatmap__divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+  font-size: 11.5px;
+  color: var(--marquee);
+}
+
+.seatmap__divider::before,
+.seatmap__divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px dashed rgba(233, 201, 138, 0.35);
+}
+
+.seat {
+  --c: var(--seat-free);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  aspect-ratio: 1 / 0.86;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(180deg, var(--c) 0 64%, color-mix(in srgb, var(--c) 62%, #000) 64% 100%);
+  cursor: pointer;
+  transition: transform var(--t-fast) ease, filter var(--t-fast) ease, box-shadow var(--t-fast) ease;
+}
+
+.seat:hover:not(.seat--taken),
+.seat.is-hover {
+  transform: translateY(-2px);
+  filter: brightness(1.22);
+}
+
+/* Keeps the cursor inside the hit area after the 2px lift, so hovering the bottom edge doesn't
+   flip hover on and off. */
+.seatmap .seat::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 -3px;
+}
+
+/* Roving focus in the seat grid: a ring that reads on every seat colour. */
+.seatmap .seat:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  z-index: 2;
+}
+
+.seatmap .seat--selected:focus-visible {
+  outline-color: #fff;
+}
+
+.seat--taken {
+  --c: var(--seat-taken);
+  cursor: not-allowed;
+}
+
+.seatmap .seat--taken:focus-visible {
+  filter: brightness(1.35);
+}
+
+.seat--pwd {
+  --c: var(--seat-pwd);
+}
+
+.seat--selected {
+  --c: var(--accent);
+  box-shadow: 0 0 0 2px rgba(62, 224, 192, 0.25), 0 0 14px rgba(62, 224, 192, 0.55);
+  cursor: default;
+  z-index: 1;
+}
+
+.seat__glyph {
+  width: 70%;
+  height: 70%;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.seatmap__legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  margin: 16px 0 6px;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.seatmap__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.seatmap__legend .seat {
+  width: 16px;
+  cursor: default;
+  box-shadow: none;
+}
+
+.seatmap__count {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+/* Keyboard cheat sheet: only while a seat has keyboard focus. */
+.seatmap__keys {
+  display: none;
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--accent);
+}
+
+.seatmap:has(.seat:focus-visible) .seatmap__keys {
+  display: block;
+}
