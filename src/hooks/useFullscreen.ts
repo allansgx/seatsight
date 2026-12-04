@@ -1,5 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 
+/** Screen orientation lock is missing from the DOM typings and from iOS. */
+type Orientation = { lock?: (o: 'landscape') => Promise<void>; unlock?: () => void };
+const orientation = () => (screen as Screen & { orientation?: Orientation }).orientation;
+
+/** True when the page itself can go full screen (not on iPhone, where only videos can). */
+export const canFullscreenPage = () => typeof document !== 'undefined' && document.fullscreenEnabled === true;
+
+/** Running from the home screen, with no browser bars. */
+export const isInstalledApp = () =>
+  window.matchMedia('(display-mode: standalone)').matches ||
+  (navigator as Navigator & { standalone?: boolean }).standalone === true;
+
 /**
  * Full-screen scene. The scene fills the window through CSS, so this also works where the
  * Fullscreen API doesn't (iPhone Safari). Where the API exists, the page also goes full screen
@@ -10,11 +22,19 @@ export function useFullscreen() {
 
   const enter = useCallback(() => {
     setFull(true);
-    document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
+    document.documentElement
+      .requestFullscreen?.({ navigationUI: 'hide' })
+      // On phones, turn the view sideways like a video player. Only Android allows it, and only in
+      // browser full screen; elsewhere this rejects and the user rotates the phone themselves.
+      .then(() => {
+        if (window.matchMedia('(pointer: coarse)').matches) return orientation()?.lock?.('landscape');
+      })
+      .catch(() => {});
   }, []);
 
   const exit = useCallback(() => {
     setFull(false);
+    orientation()?.unlock?.();
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   }, []);
 

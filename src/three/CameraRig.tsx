@@ -17,7 +17,8 @@ interface Pose {
 
 const SEAT_FOV = 62;
 const SEAT_FOV_MIN = 22;
-const LOOK_YAW_LIMIT = THREE.MathUtils.degToRad(75);
+/** Head plus a turn in the seat: far enough to glance at the rows behind over your shoulder. */
+const LOOK_YAW_LIMIT = THREE.MathUtils.degToRad(120);
 const LOOK_PITCH_UP = THREE.MathUtils.degToRad(28);
 const LOOK_PITCH_DOWN = THREE.MathUtils.degToRad(38);
 

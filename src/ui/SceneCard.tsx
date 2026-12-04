@@ -1,9 +1,9 @@
-import { Component, Suspense, lazy, type ReactNode } from 'react';
+import { Component, Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
 import { copy } from '../copy/en';
 import { useCinemaStore, type CameraMode } from '../store/useCinemaStore';
 import { useMediaQuery } from '../hooks/useReducedMotion';
 import { motionSupported, requestMotion } from '../input/motion';
-import { useFullscreen } from '../hooks/useFullscreen';
+import { canFullscreenPage, isInstalledApp, useFullscreen } from '../hooks/useFullscreen';
 
 const CinemaCanvas = lazy(() => import('../three/CinemaCanvas').then((m) => ({ default: m.CinemaCanvas })));
 
@@ -92,6 +92,19 @@ export function SceneCard() {
   if (missId) hint = copy.group.miss(missId, party);
   const warn = missId !== null || gyro === 'denied' || gyro === 'unavailable';
   const { full, toggle } = useFullscreen();
+  const portrait = useMediaQuery('(orientation: portrait)');
+  // On a phone, a few seconds of advice after entering full screen. Each line drops out once it
+  // no longer applies (Android turns the view sideways by itself; the installed app has no bars).
+  const [tipOn, setTipOn] = useState(false);
+  useEffect(() => {
+    if (!full || !touch) return setTipOn(false);
+    setTipOn(true);
+    const id = window.setTimeout(() => setTipOn(false), 7000);
+    return () => window.clearTimeout(id);
+  }, [full, touch]);
+  const tips = tipOn
+    ? [portrait && copy.fullscreen.rotate, !canFullscreenPage() && !isInstalledApp() && copy.fullscreen.install].filter(Boolean)
+    : [];
 
   return (
     <section className={`scene card${full ? ' is-full' : ''}`} data-scene tabIndex={0} aria-label={`${title}. ${hint}`}>
@@ -107,6 +120,14 @@ export function SceneCard() {
         </h2>
         <p className={`scene__hint${warn ? ' scene__hint--warn' : ''}`}>{hint}</p>
       </div>
+
+      {tips.length > 0 && (
+        <p className="scene__tip" role="status">
+          {tips.map((t) => (
+            <span key={t as string}>{t}</span>
+          ))}
+        </p>
+      )}
 
       <div className="scene__tools">
         {showMotion && <MotionButton />}

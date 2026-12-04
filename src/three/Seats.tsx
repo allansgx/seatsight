@@ -101,7 +101,9 @@ export function Seats() {
   };
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
-    if (e.delta > 6) return; // that was a drag, not a click
+    // That was a drag, not a click. A fingertip wobbles more than a mouse, so taps get more slack.
+    const touch = (e.nativeEvent as PointerEvent).pointerType === 'touch';
+    if (e.delta > (touch ? 14 : 6)) return;
     if (isFree(e.instanceId)) select(e.instanceId!);
   };
 

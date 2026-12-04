@@ -11,6 +11,11 @@ body {
   min-height: 100%;
 }
 
+/* viewport-fit=cover: keep the page clear of the notch (landscape) and the installed app's status bar. */
+.page {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+
 body {
   background: radial-gradient(120% 80% at 50% 0%, var(--page-to, #2a0d14) 0%, var(--page-from, #14080b) 62%) fixed,
     var(--page-from, #14080b);
@@ -176,6 +181,10 @@ button {
   overflow: hidden;
   isolation: isolate;
   outline-offset: -3px;
+  /* A long press on a phone looks around; it must not select text or open the callout menu. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .scene canvas {
@@ -208,6 +217,44 @@ button {
 .has-full-scene,
 .has-full-scene body {
   overflow: hidden;
+}
+
+/* Full screen reaches the screen edges: keep the controls clear of the notch and home bar. */
+.scene.is-full .scene__overlay {
+  top: calc(18px + env(safe-area-inset-top));
+  left: calc(22px + env(safe-area-inset-left));
+}
+
+.scene.is-full .scene__tools {
+  top: calc(16px + env(safe-area-inset-top));
+  right: calc(16px + env(safe-area-inset-right));
+}
+
+.scene.is-full .mode-switch {
+  bottom: calc(18px + env(safe-area-inset-bottom));
+}
+
+/* Phone tips after entering full screen */
+.scene__tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(22, 8, 13, 0.86);
+  backdrop-filter: blur(10px);
+  font-size: 13.5px;
+  text-align: center;
+  pointer-events: none;
+  animation: rise var(--t-base) ease-out;
 }
 
 @keyframes fade-in {
@@ -1519,7 +1566,7 @@ button {
 
   .scene {
     position: sticky;
-    top: 0;
+    top: env(safe-area-inset-top);
     z-index: 2;
     height: 56vh;
     min-height: 340px;

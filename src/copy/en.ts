@@ -24,6 +24,8 @@ export const copy = {
   fullscreen: {
     enter: 'Full screen',
     exit: 'Exit full screen (Esc)',
+    rotate: 'Turn your phone sideways for a wider view.',
+    install: 'No browser bars: tap Share, then Add to Home Screen.',
   },
 
   overlay: {
