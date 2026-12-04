@@ -76,10 +76,19 @@ function DrawerButton() {
   );
 }
 
-function FullscreenButton({ full, onClick }: { full: boolean; onClick: () => void }) {
+function FullscreenButton({ full, keys, onClick }: { full: boolean; keys: boolean; onClick: () => void }) {
   const label = full ? copy.fullscreen.exit : copy.fullscreen.enter;
+  // With a keyboard, the tooltip also names the F11 shortcut.
+  const title = !full && keys ? copy.fullscreen.enterKey : label;
   return (
-    <button type="button" className="icon-btn" aria-label={label} title={label} onClick={onClick}>
+    <button
+      type="button"
+      className="icon-btn"
+      aria-label={label}
+      title={title}
+      aria-keyshortcuts={keys ? (full ? 'Escape F11' : 'F11') : undefined}
+      onClick={onClick}
+    >
       <svg viewBox="0 0 20 20" aria-hidden="true">
         <path
           d={
@@ -171,7 +180,7 @@ export function SceneCard() {
         {showMotion && <MotionButton />}
         <TipsButton />
         {full && <DrawerButton />}
-        <FullscreenButton full={full} onClick={toggle} />
+        <FullscreenButton full={full} keys={!touch} onClick={toggle} />
       </div>
 
       <div className="mode-switch" role="radiogroup" aria-label={copy.modeGroupLabel}>
