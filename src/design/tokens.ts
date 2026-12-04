@@ -45,6 +45,9 @@ export const colors = {
     doorBar: '#9a7d80',
     signPlate: '#14070b',
     signText: '#f4d79c', // warm marquee gold, brighter so it glows
+    speaker: '#2a1019',
+    speakerGrille: '#40202c',
+    soundRing: '#e9c98a', // marquee gold: sound is part of the room, not "you"
   },
 
   audience: {

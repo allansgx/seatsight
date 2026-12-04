@@ -127,6 +127,33 @@ export const copy = {
 
   signs: { exit: 'EXIT', exitWc: 'EXIT · WC', wc: 'WC' },
 
+  sound: {
+    title: 'Sound from this seat',
+    headphones: 'Best with headphones',
+    listen: 'Listen from here',
+    stop: 'Stop sound',
+    check: 'Speaker check',
+    checkStop: 'Stop check',
+    speakerNames: { L: 'Left', C: 'Centre', R: 'Right', SL: 'Left surround', SR: 'Right surround' } as Record<string, string>,
+    nowPlaying: (name: string) => `Now playing from the ${name.toLowerCase()} speaker`,
+    balanceLabel: 'Left–right balance',
+    balanceL: 'L',
+    balanceR: 'R',
+    balance: {
+      balanced: 'Left and right speakers reach you evenly.',
+      left: 'The left speakers are closer, so the mix leans left.',
+      right: 'The right speakers are closer, so the mix leans right.',
+    },
+    envelopment: {
+      front: 'Most of the sound comes from the screen; the surrounds are far behind you.',
+      immersive: 'You sit inside the surround field, so the sound wraps around you.',
+      back: 'The surround speakers are close, so effects behind you will stand out.',
+    },
+    headTracking: 'In "From seat" view the sound turns with your head as you look around.',
+    planLabel: (id: string) => `Room plan: the five speakers around seat ${id}`,
+    unsupported: 'Your browser does not support Web Audio, so sound is unavailable.',
+  },
+
   tips: [
     'Drag to look around (or use the arrow keys).',
     'Mouse wheel: zoom into the screen while seated.',

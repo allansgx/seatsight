@@ -6,6 +6,7 @@ import { Tips } from './ui/Tips';
 import { TallPersonCard } from './ui/TallPersonCard';
 import { LogisticsCard } from './ui/LogisticsCard';
 import { CrowdCard } from './ui/CrowdCard';
+import { SoundCard } from './ui/SoundCard';
 
 export function App() {
   return (
@@ -18,6 +19,7 @@ export function App() {
           <CrowdCard />
           <SeatInfoPanel />
           <LogisticsCard />
+          <SoundCard />
           <TallPersonCard />
           <Tips />
         </aside>

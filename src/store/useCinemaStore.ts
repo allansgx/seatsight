@@ -20,8 +20,14 @@ interface CinemaState {
   tall: { enabled: boolean; heightCm: number };
   /** Light the way from the selected seat to the nearest exit. */
   showExit: boolean;
+  /** Spatial sound: off until the user asks for it (browsers need a click anyway). */
+  sound: 'off' | 'on';
+  /** Speaker currently playing in the speaker check, or null. */
+  checking: string | null;
 
   select: (index: number) => void;
+  setSound: (sound: 'off' | 'on') => void;
+  setChecking: (id: string | null) => void;
   setShowExit: (on: boolean) => void;
   setTall: (patch: Partial<CinemaState['tall']>) => void;
   hover: (index: number | null) => void;
@@ -55,6 +61,11 @@ export const useCinemaStore = create<CinemaState>((set, get) => ({
   recenterTick: 0,
   tall: { enabled: false, heightCm: 195 },
   showExit: false,
+  sound: 'off',
+  checking: null,
+
+  setSound: (sound) => set(sound === 'off' ? { sound, checking: null } : { sound }),
+  setChecking: (checking) => set({ checking }),
 
   // The route is easiest to follow from above, so turning it on leaves the first-person view.
   setShowExit: (on) => set((s) => (on && s.mode === 'seat' ? { showExit: on, mode: 'room' } : { showExit: on })),
