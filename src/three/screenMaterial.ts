@@ -65,9 +65,9 @@ function canvasText(
   };
 }
 
-/** The film's title line (8:1), in the display serif. */
+/** The film's title line (8:1), in the display face. */
 export const createTitleText = (onReady: () => void) =>
-  canvasText(2048, 256, (px) => `italic ${px}px ${fonts.display}`, 168, `italic 168px ${fontFaces.display}`, onReady, true);
+  canvasText(2048, 256, (px) => `600 ${px}px ${fonts.display}`, 150, `600 150px ${fontFaces.display}`, onReady, true);
 
 /** The countdown digit for the film leader. */
 export const createLeaderDigit = (onReady: () => void) =>
