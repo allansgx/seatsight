@@ -2,7 +2,7 @@
 
 **Preview the view from every cinema seat before you book.** Pick a seat and sit in it in 3D: see how big the screen looks, whether a tall person in front would block the subtitles, how far you are from the exit, and what the sound is like from there.
 
-**Live demo:** https://allansgx.github.io/seatsight/
+**Live demo:** https://seatsight-olive.vercel.app/
 
 ![Seatsight: the first-person view from seat F8, next to the seat map and the occupancy slider](docs/overview.jpg)
 
@@ -82,6 +82,6 @@ npm test         # domain tests
 npm run build    # type-check + production build in dist/
 ```
 
-Pushes to `main` run the tests and the build on GitHub Actions and deploy to GitHub Pages ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)).
+Every push to `main` is built and published by Vercel; other branches get their own preview link. GitHub Actions runs the tests and the build on each push and pull request ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)). [`vercel.json`](vercel.json) gives the hashed files in `/assets/` a one-year immutable cache.
 
 The phone motion sensors need HTTPS, so try **Motion** on the deployed site rather than on a local network address.
