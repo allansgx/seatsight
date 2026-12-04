@@ -1,0 +1,77 @@
+import { create } from 'zustand';
+import { room4, type RoomConfig } from '../config/room.schema';
+import { buildLayout, type RoomLayout } from '../domain/layout';
+import { arrivalRanks, occupiedSet } from '../domain/occupancy';
+
+export type CameraMode = 'seat' | 'me' | 'room';
+
+interface CinemaState {
+  cfg: RoomConfig;
+  layout: RoomLayout;
+  ranks: Float32Array;
+  occupancy: number;
+  occupied: Set<number>;
+  selected: number;
+  hovered: number | null;
+  mode: CameraMode;
+  /** Bumps when the user asks to re-centre the current view. */
+  recenterTick: number;
+  /** "What if someone tall sits in front of me?" */
+  tall: { enabled: boolean; heightCm: number };
+
+  select: (index: number) => void;
+  setTall: (patch: Partial<CinemaState['tall']>) => void;
+  hover: (index: number | null) => void;
+  setMode: (mode: CameraMode) => void;
+  setOccupancy: (level: number) => void;
+  recenter: () => void;
+}
+
+function initialSeat(layout: RoomLayout, ranks: Float32Array, level: number): number {
+  // A free seat in row F, as close to the centre as possible: a good first impression.
+  const candidates = layout.seats.filter((s) => s.row === 'F' && ranks[s.index] >= level);
+  const pool = candidates.length ? candidates : layout.seats.filter((s) => ranks[s.index] >= level);
+  pool.sort((a, b) => Math.abs(a.x) - Math.abs(b.x));
+  return (pool[0] ?? layout.seats[0]).index;
+}
+
+const layout = buildLayout(room4);
+const ranks = arrivalRanks(layout.seats, room4.occupancy.seed);
+const level = room4.occupancy.initial;
+const selected = initialSeat(layout, ranks, level);
+
+export const useCinemaStore = create<CinemaState>((set, get) => ({
+  cfg: room4,
+  layout,
+  ranks,
+  occupancy: level,
+  occupied: occupiedSet(ranks, level, selected),
+  selected,
+  hovered: null,
+  mode: 'seat',
+  recenterTick: 0,
+  tall: { enabled: false, heightCm: 195 },
+
+  setTall: (patch) =>
+    set((s) => {
+      const tall = { ...s.tall, ...patch };
+      // Turning it on jumps to the first-person view, where the effect is visible.
+      return patch.enabled ? { tall, mode: 'seat' } : { tall };
+    }),
+  select: (index) => {
+    const { occupied, selected: current, ranks: r, occupancy } = get();
+    if (index === current || occupied.has(index)) return;
+    set({ selected: index, occupied: occupiedSet(r, occupancy, index) });
+  },
+  hover: (index) => {
+    if (get().hovered !== index) set({ hovered: index });
+  },
+  setMode: (mode) => set({ mode }),
+  setOccupancy: (lvl) => {
+    const { ranks: r, selected: sel } = get();
+    set({ occupancy: lvl, occupied: occupiedSet(r, lvl, sel) });
+  },
+  recenter: () => set((s) => ({ recenterTick: s.recenterTick + 1 })),
+}));
+
+export const selectSelectedSeat = (s: CinemaState) => s.layout.seats[s.selected];

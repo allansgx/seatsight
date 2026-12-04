@@ -1,0 +1,131 @@
+import { useMemo } from 'react';
+import * as THREE from 'three';
+import { colors } from '../design/tokens';
+import { useCinemaStore } from '../store/useCinemaStore';
+import { mergedBoxes } from './geometry';
+
+const cache = new Map<string, THREE.Material>();
+const shaded = (color: string) => {
+  const key = `s${color}`;
+  if (!cache.has(key)) cache.set(key, new THREE.MeshStandardMaterial({ color, vertexColors: true, roughness: 0.92, metalness: 0 }));
+  return cache.get(key)!;
+};
+const flat = (color: string) => {
+  const key = `f${color}`;
+  if (!cache.has(key)) cache.set(key, new THREE.MeshStandardMaterial({ color, roughness: 0.95, metalness: 0 }));
+  return cache.get(key)!;
+};
+
+/** Floor, stadium tiers, walls with angled panels, ceiling, stage and aisle lights. */
+export function Room() {
+  const cfg = useCinemaStore((s) => s.cfg);
+  const layout = useCinemaStore((s) => s.layout);
+  const { width: W, depth: D, height: H } = cfg.room;
+  const halfW = W / 2;
+
+  const tiers = useMemo(() => {
+    const parts = [
+      // flat front floor from the screen wall to row A (slightly below 0 so tiers sit on top)
+      { size: [W, 0.2, layout.seatingFrontZ] as [number, number, number], pos: [0, -0.1, layout.seatingFrontZ / 2] as [number, number, number] },
+    ];
+    layout.tiers.forEach((t, i) => {
+      const last = i === layout.tiers.length - 1;
+      const zBack = last ? D : t.zBack;
+      const h = t.floorY + 0.2;
+      parts.push({
+        size: [W, h, zBack - t.zFront],
+        pos: [0, t.floorY - h / 2, (t.zFront + zBack) / 2],
+      });
+    });
+    return mergedBoxes(parts.map((p) => ({ ...p, shade: 1 })));
+  }, [W, D, layout]);
+
+  // Small warm LED strips on the edge of every step, in the centre aisle and both side aisles.
+  const aisleLights = useMemo(() => {
+    const aisleXs = [0, -(layout.seatingHalfWidth + 1.4), layout.seatingHalfWidth + 1.4];
+    const list: { pos: [number, number, number]; w: number }[] = [];
+    layout.tiers.forEach((t) => {
+      if (t.floorY <= 0) return;
+      aisleXs.forEach((x) => list.push({ pos: [x, t.floorY - 0.03, t.zFront - 0.007], w: x === 0 ? 0.55 : 0.8 }));
+    });
+    return list;
+  }, [layout]);
+
+  // Angled acoustic panels give the side walls rhythm (sawtooth, as in the reference).
+  const panels = useMemo(() => {
+    const list: { x: number; z: number; rotY: number; color: string; side: number }[] = [];
+    const step = 2.05;
+    for (const side of [-1, 1]) {
+      let k = 0;
+      for (let z = 2.6; z < D - 0.8; z += step, k++) {
+        list.push({
+          x: side * (halfW - 0.32),
+          z,
+          // Face into the room, turned slightly towards the back wall.
+          rotY: -side * (Math.PI / 2) + side * 0.32,
+          color: colors.room.wallPanels[k % colors.room.wallPanels.length],
+          side,
+        });
+      }
+    }
+    return list;
+  }, [D, halfW]);
+
+  const stageTop = cfg.stage.height;
+  const stage = useMemo(
+    () => mergedBoxes([{ size: [W, stageTop, cfg.stage.depth], pos: [0, stageTop / 2, cfg.stage.depth / 2] }]),
+    [W, stageTop, cfg.stage.depth],
+  );
+
+  return (
+    <group>
+      {/* Floor and stadium tiers */}
+      <mesh geometry={tiers} material={shaded(colors.room.tier)} />
+
+      {/* Stage: low dark step under the screen */}
+      <mesh geometry={stage} material={shaded(colors.room.stageTop)} />
+
+      {/* Walls (single-sided, so the room can be seen into from any orbit angle) */}
+      <mesh position={[0, H / 2, 0]} material={flat(colors.room.frontWall)}>
+        <planeGeometry args={[W, H]} />
+      </mesh>
+      <mesh position={[-halfW, H / 2, D / 2]} rotation={[0, Math.PI / 2, 0]} material={flat(colors.room.wall)}>
+        <planeGeometry args={[D, H]} />
+      </mesh>
+      <mesh position={[halfW, H / 2, D / 2]} rotation={[0, -Math.PI / 2, 0]} material={flat(colors.room.wall)}>
+        <planeGeometry args={[D, H]} />
+      </mesh>
+      <mesh position={[0, H / 2, D]} rotation={[0, Math.PI, 0]} material={flat(colors.room.wall)}>
+        <planeGeometry args={[W, H]} />
+      </mesh>
+      <mesh position={[0, H, D / 2]} rotation={[Math.PI / 2, 0, 0]} material={flat(colors.room.ceiling)}>
+        <planeGeometry args={[W, D]} />
+      </mesh>
+
+      {/* Angled wall panels */}
+      {panels.map((p, i) => (
+        <mesh key={i} position={[p.x, 4.7, p.z]} rotation={[0, p.rotY, 0]} material={flat(p.color)}>
+          <planeGeometry args={[1.75, 5.4]} />
+        </mesh>
+      ))}
+
+      {/* Projection window on the back wall */}
+      <mesh position={[0, 6.9, D - 0.02]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[1.25, 0.8]} />
+        <meshBasicMaterial color={colors.room.screenFrame} />
+      </mesh>
+      <mesh position={[0, 6.9, D - 0.03]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[0.9, 0.5]} />
+        <meshBasicMaterial color={colors.room.projector} toneMapped={false} />
+      </mesh>
+
+      {/* Step lights */}
+      {aisleLights.map((l, i) => (
+        <mesh key={i} position={l.pos}>
+          <boxGeometry args={[l.w, 0.03, 0.012]} />
+          <meshBasicMaterial color={colors.room.aisleLight} toneMapped={false} />
+        </mesh>
+      ))}
+    </group>
+  );
+}

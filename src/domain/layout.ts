@@ -1,0 +1,124 @@
+import type { RoomConfig } from '../config/room.schema';
+import { body } from '../design/tokens';
+
+export type Vec3 = { x: number; y: number; z: number };
+
+export interface Seat {
+  /** Index into the flat seat list, also the InstancedMesh instance id. */
+  index: number;
+  id: string; // "F3"
+  row: string; // "F"
+  rowIndex: number; // 0 = row A
+  number: number; // 1-based, left to right when facing the screen
+  /** Seat centre on the floor. */
+  x: number;
+  z: number;
+  floorY: number;
+  /** Rotation around Y so the seat faces the screen centre line (curved rows). */
+  yaw: number;
+  pwd: boolean;
+  aisleSeat: boolean;
+  /** Seat block between aisles, 0-based from the left. */
+  block: number;
+}
+
+export interface Tier {
+  rowIndex: number;
+  floorY: number;
+  zFront: number;
+  zBack: number;
+}
+
+export interface RoomLayout {
+  seats: Seat[];
+  byId: Map<string, Seat>;
+  tiers: Tier[];
+  /** Front of the seating area: flat floor from the screen wall to here. */
+  seatingFrontZ: number;
+  seatingHalfWidth: number;
+  rowLabels: string[];
+  screenCenter: Vec3;
+}
+
+/**
+ * Turns the JSON config into concrete positions. Pure function: no Three.js, fully testable.
+ * Coordinate system: screen wall on z = 0 facing +z, x to the right when facing the screen, y up.
+ */
+export function buildLayout(cfg: RoomConfig): RoomLayout {
+  const { seating } = cfg;
+  const seats: Seat[] = [];
+  const tiers: Tier[] = [];
+  let maxHalfWidth = 0;
+
+  cfg.rows.forEach((row, rowIndex) => {
+    const rowZ = seating.distanceToScreen + rowIndex * seating.rowPitch;
+    const floorY = rowIndex * seating.rake;
+    tiers.push({
+      rowIndex,
+      floorY,
+      zFront: rowZ - seating.rowPitch / 2,
+      zBack: rowZ + seating.rowPitch / 2,
+    });
+
+    // Raw x of each seat along the row, then centre the row on x = 0.
+    const xs: number[] = [];
+    const blocks: number[] = [];
+    let cursor = 0;
+    let block = 0;
+    for (let n = 1; n <= row.seats; n++) {
+      xs.push(cursor);
+      blocks.push(block);
+      cursor += seating.seatPitch;
+      const aisle = seating.aisles.find((a) => a.afterSeat === n);
+      if (aisle && n < row.seats) {
+        cursor += aisle.width;
+        block++;
+      }
+    }
+    const span = xs[xs.length - 1];
+    const pwd = new Set(row.pwd ?? []);
+
+    xs.forEach((rawX, i) => {
+      const n = i + 1;
+      const x = rawX - span / 2;
+      maxHalfWidth = Math.max(maxHalfWidth, Math.abs(x) + seating.seatPitch / 2);
+      const nextToAisle = seating.aisles.some((a) => a.afterSeat === n || a.afterSeat + 1 === n);
+      seats.push({
+        index: seats.length,
+        id: `${row.label}${n}`,
+        row: row.label,
+        rowIndex,
+        number: n,
+        x,
+        z: rowZ - seating.curvature * x * x,
+        floorY,
+        // Tangent of the parabola z = -c·x² is -2cx; turn the seat towards the centre line.
+        yaw: Math.atan(2 * seating.curvature * x),
+        pwd: pwd.has(n),
+        aisleSeat: n === 1 || n === row.seats || nextToAisle,
+        block: blocks[i],
+      });
+    });
+  });
+
+  return {
+    seats,
+    byId: new Map(seats.map((s) => [s.id, s])),
+    tiers,
+    seatingFrontZ: tiers[0].zFront,
+    seatingHalfWidth: maxHalfWidth,
+    rowLabels: cfg.rows.map((r) => r.label),
+    screenCenter: { x: 0, y: cfg.screen.bottomHeight + cfg.screen.height / 2, z: 0 },
+  };
+}
+
+/** Eye position of someone sitting in the seat. */
+export function eyePosition(seat: Seat): Vec3 {
+  // The head sits slightly behind the seat centre, against the backrest.
+  const back = 0.1;
+  return {
+    x: seat.x + Math.sin(seat.yaw) * back,
+    y: seat.floorY + body.seatedEyeHeight,
+    z: seat.z + Math.cos(seat.yaw) * back,
+  };
+}

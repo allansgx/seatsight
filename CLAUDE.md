@@ -1,0 +1,27 @@
+# Seatsight: project rules
+
+3D cinema seat picker (Vite + React + TS + R3F + Zustand + GSAP). Portfolio piece: visual polish is a requirement, not a nice-to-have.
+
+## Architecture
+- `src/config/`: room JSON + zod schema. Geometry is always derived from config; never hard-code seat positions.
+- `src/domain/`: **pure functions only** (no React, no Three). Every calculation (layout, view quality, occlusion, logistics, occupancy) lives here and has Vitest tests in `__tests__/`.
+- `src/store/`: Zustand, the single source of truth shared by the 3D scene and the 2D UI.
+- `src/three/`: R3F components. Seats/people use InstancedMesh; colours via `setColorAt`.
+- `src/ui/`: 2D interface. All copy comes from `src/copy/en.ts`.
+- `src/design/tokens.ts`: every colour, font, radius and timing. CSS reads them as variables.
+
+## Visual rules
+- Stylised low-poly, flat colours, baked per-face shading (`shadeByNormal`). No external models or images.
+- Palette: wine / burgundy / plum, mauve ambient light, shadows tend to dark wine (never pure black).
+- Teal `#3ee0c0` is the ONLY accent (active button, selection, focus, avatar).
+- Display font Bebas Neue (uppercase), body DM Sans.
+- Coordinate system: screen wall at z = 0 facing +z, audience towards +z, y up, seat 1 on the left (-x).
+
+## Performance
+- `frameloop="demand"`: call `invalidate()` after any change. The film runs on a 30 fps heartbeat, paused when the tab is hidden or reduced motion is on.
+- Respect `prefers-reduced-motion` (instant camera moves, frozen film).
+
+## Workflow
+- Phases: 1 room + modes ✔ · 2 view score + tall person ✔ · 3 logistics + crowd · 4 spatial audio · 5 gyro + accessible grid · 6 perf, README, deploy.
+- After visual changes, screenshot the three camera modes (desktop and 390px mobile) and compare with the reference prints.
+- `npm test`, `npm run build` must pass before finishing a phase.

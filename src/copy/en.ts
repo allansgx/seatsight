@@ -1,0 +1,106 @@
+/** All interface copy lives here so it can be translated in one place. */
+export const copy = {
+  brand: 'Seatsight',
+  tagline: 'Preview the view from every seat before you book.',
+  demoNotice: 'Demo · fictional session, room and occupancy data',
+  sessionLabel: 'Now showing · Room 4 · 21:30',
+  screenTitle: 'NOW SHOWING · ROOM 4',
+
+  modes: {
+    seat: 'From seat',
+    me: 'See me',
+    room: 'Whole room',
+  },
+  modeGroupLabel: 'Camera view',
+
+  overlay: {
+    seat: (id: string) => `You're in seat ${id}`,
+    seatHint: 'Drag to look around · scroll to zoom',
+    seatHintTouch: 'Drag to look around · pinch to zoom',
+    me: (id: string) => `That's you in ${id}`,
+    meHint: 'Drag to orbit · scroll to zoom',
+    room: 'Whole room',
+    roomHint: 'Drag to rotate · click a free seat',
+    noSeat: 'Pick a seat',
+  },
+
+  map: {
+    screen: 'Screen',
+    tooClose: 'above: very close to the screen',
+    freeCount: (free: number, total: number) => `${free} seats free of ${total}`,
+    legendFree: 'Free',
+    legendTaken: 'Taken',
+    legendPwd: 'Accessible',
+    legendYou: 'Your seat',
+    seatLabel: (id: string, state: string) => `Seat ${id}, ${state}`,
+    stateFree: 'free',
+    stateTaken: 'taken',
+    statePwd: 'free, wheelchair accessible',
+    stateSelected: 'selected',
+    gridLabel: 'Seat map. Use arrow keys to move between seats and Enter to select.',
+  },
+
+  info: {
+    row: 'Row',
+    seat: 'Seat',
+    distance: 'Distance to screen',
+    fov: 'Screen in your field of view',
+    aisle: 'Aisle seat',
+    yes: 'Yes',
+    no: 'No',
+    meters: (m: number) => `${m.toFixed(1)} m`,
+    degrees: (d: number) => `${Math.round(d)}°`,
+  },
+
+  quality: {
+    title: 'View score',
+    outOf: '/100',
+    labels: { great: 'Great', good: 'Good', offCenter: 'Off-center', tooClose: 'Too close' },
+    parts: { size: 'Screen size', centring: 'Centring', neck: 'Neck comfort' },
+    partsHelp: {
+      size: (fov: number) => `${Math.round(fov)}° wide · ideal 45–60°`,
+      centring: (off: number) => `${Math.round(Math.abs(off))}° off the centre line`,
+      neck: (pitch: number) => (pitch >= 0 ? `Looking up ${Math.round(pitch)}°` : `Looking down ${Math.round(-pitch)}°`),
+    },
+    why: {
+      tooClose: (fov: number, pitch: number) =>
+        `The screen spans ${Math.round(fov)}° and you look up ${Math.round(pitch)}° to its centre: immersive, but tiring over a whole film.`,
+      alsoSide: (off: number) => ` Being ${Math.round(Math.abs(off))}° to the side doesn't help either.`,
+      offCenter: (off: number) =>
+        `You watch from ${Math.round(Math.abs(off))}° to the side, so the picture looks slightly skewed and you sit turned towards it.`,
+      great: (fov: number) =>
+        `Centred and easy on the neck, with the screen filling ${Math.round(fov)}° of your view. One of the best seats in the room.`,
+      good: {
+        size: (fov: number) =>
+          fov < 44
+            ? `Comfortable, but the screen feels smaller from here (${Math.round(fov)}° wide).`
+            : `Comfortable, though the screen is big from here (${Math.round(fov)}° wide).`,
+        centring: (off: number) => `A good seat, just ${Math.round(Math.abs(off))}° off the centre line.`,
+        neck: (pitch: number) => `A good seat; you'll look up a little (${Math.round(pitch)}°).`,
+      },
+    },
+  },
+
+  tall: {
+    title: 'Tall person in front?',
+    toggle: 'Seat someone tall in front of me',
+    height: 'Their height',
+    cm: (v: number) => `${v} cm`,
+    blocks: 'of the screen hidden',
+    subtitles: (pct: number) => `${pct}% of the subtitle area (bottom of the screen)`,
+    average: (pct: number) => `An average 175 cm adult: ${pct}%`,
+    flat: (pct: number) => `Same person in a room without stadium rake: ${pct}%`,
+    nothing: 'Their head stays below your line of sight. The stadium rake does its job.',
+    noFront: 'Nobody can sit in front of you here: first row or behind an aisle.',
+    pct: (v: number) => `${v < 1 && v > 0 ? '<1' : Math.round(v)}%`,
+  },
+
+  tips: [
+    'Drag to look around (or use the arrow keys).',
+    'Mouse wheel: zoom into the screen while seated.',
+    'Pick a seat on the map or click one in the room.',
+  ],
+
+  loading: 'Setting up the room…',
+  webglError: 'Your browser could not start 3D graphics. The seat map still works.',
+} as const;

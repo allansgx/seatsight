@@ -1,0 +1,105 @@
+/**
+ * Single source of truth for the visual language.
+ * UI reads these through CSS variables (see applyCssVariables); the 3D scene imports them directly.
+ */
+export const colors = {
+  page: { from: '#14080b', to: '#2a0d14' },
+  surface: '#1d0c12',
+  surfaceHi: '#28111a',
+  border: 'rgba(255, 228, 232, 0.09)',
+  text: '#f6e9e6',
+  textMuted: '#c9adb1', // ≥ 4.5:1 on surface
+  textFaint: '#9b7f85',
+  marquee: '#e9c98a', // marquee bulbs
+
+  seat: {
+    free: '#b0233a',
+    taken: '#3d2a33', // plum grey (UI)
+    taken3d: '#5b3344', // same idea, lifted so it still reads as a seat in the dark room
+    pwd: '#c9607a',
+    hover: '#d8475f',
+  },
+  accent: '#3ee0c0', // the ONLY accent colour
+  accentInk: '#06201a', // text on accent
+
+  room: {
+    ambientSky: '#a07a9c', // mauve ambient
+    ambientGround: '#2a0a14',
+    fog: '#1c0710',
+    wall: '#5a1d31',
+    wallPanels: ['#6d2840', '#7a3049', '#612338'],
+    frontWall: '#3a1220',
+    ceiling: '#240a13',
+    floor: '#4a1424',
+    tier: '#56182b',
+    tierRiser: '#30101b',
+    aisleLight: '#ffe7d6',
+    stage: '#2a0f18',
+    stageTop: '#3a1621',
+    curtain: '#c4304b',
+    curtainLight: '#e0566f',
+    screenFrame: '#0e0609',
+    projector: '#f3e6d8',
+  },
+
+  audience: {
+    skin: ['#f1c9a5', '#e0b08a', '#c68b62', '#9c6644', '#6e4630', '#4f3122'],
+    hair: ['#1c1210', '#33201a', '#5a3824', '#8a5a33', '#b58a55', '#6b2a2a', '#c9c2bb'],
+    shirt: ['#6f5a76', '#8b9290', '#a98d7c', '#74877b', '#8e6b80', '#7d6a5c', '#5c6378'],
+  },
+} as const;
+
+export const fonts = {
+  display: `'Bebas Neue', 'Oswald', Impact, 'Arial Narrow', sans-serif`,
+  body: `'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif`,
+} as const;
+
+export const radii = { card: 18, pill: 999, chip: 10, seat: 6 } as const;
+export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 40 } as const;
+
+export const motion = {
+  fastMs: 160,
+  baseMs: 280,
+  cameraSec: 1.2,
+} as const;
+
+export const render = {
+  maxDpr: { desktop: 2, mobile: 1.5 },
+  exposure: 1.0,
+  screenFps: 30,
+} as const;
+
+/** Body-scale dimensions shared by geometry, avatar and view maths (metres). */
+export const body = {
+  seatedEyeHeight: 1.15,
+  seatedHeadHeight: 1.22,
+  seatHeight: 0.45,
+} as const;
+
+export function applyCssVariables(root: HTMLElement = document.documentElement): void {
+  const vars: Record<string, string> = {
+    '--page-from': colors.page.from,
+    '--page-to': colors.page.to,
+    '--surface': colors.surface,
+    '--surface-hi': colors.surfaceHi,
+    '--border': colors.border,
+    '--text': colors.text,
+    '--text-muted': colors.textMuted,
+    '--text-faint': colors.textFaint,
+    '--marquee': colors.marquee,
+    '--seat-free': colors.seat.free,
+    '--seat-taken': colors.seat.taken,
+    '--seat-pwd': colors.seat.pwd,
+    '--seat-hover': colors.seat.hover,
+    '--accent': colors.accent,
+    '--accent-ink': colors.accentInk,
+    '--font-display': fonts.display,
+    '--font-body': fonts.body,
+    '--r-card': `${radii.card}px`,
+    '--r-chip': `${radii.chip}px`,
+    '--r-seat': `${radii.seat}px`,
+    '--t-fast': `${motion.fastMs}ms`,
+    '--t-base': `${motion.baseMs}ms`,
+  };
+  for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
+}
