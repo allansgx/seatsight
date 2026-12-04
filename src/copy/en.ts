@@ -25,7 +25,8 @@ export const copy = {
     enter: 'Full screen',
     exit: 'Exit full screen (Esc)',
     rotate: 'Turn your phone sideways for a wider view.',
-    install: 'No browser bars: tap Share, then Add to Home Screen.',
+    hideBars: 'Safari bars in the way? Tap ≡ next to the address, then Hide Toolbar.',
+    install: 'Or tap Share, then Add to Home Screen, for an app with no bars.',
   },
 
   overlay: {

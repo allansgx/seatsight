@@ -3,7 +3,7 @@ import { copy } from '../copy/en';
 import { useCinemaStore, type CameraMode } from '../store/useCinemaStore';
 import { useMediaQuery } from '../hooks/useReducedMotion';
 import { motionSupported, requestMotion } from '../input/motion';
-import { canFullscreenPage, isInstalledApp, useFullscreen } from '../hooks/useFullscreen';
+import { isInstalledApp, useFullscreen } from '../hooks/useFullscreen';
 
 const CinemaCanvas = lazy(() => import('../three/CinemaCanvas').then((m) => ({ default: m.CinemaCanvas })));
 
@@ -93,17 +93,22 @@ export function SceneCard() {
   const warn = missId !== null || gyro === 'denied' || gyro === 'unavailable';
   const { full, toggle } = useFullscreen();
   const portrait = useMediaQuery('(orientation: portrait)');
-  // On a phone, a few seconds of advice after entering full screen. Each line drops out once it
-  // no longer applies (Android turns the view sideways by itself; the installed app has no bars).
-  const [tipOn, setTipOn] = useState(false);
+  // On a phone, a few seconds of advice after entering full screen. The rotate line drops out
+  // once the phone is sideways (Android turns the view by itself). The browser-bars lines only
+  // show when browser full screen didn't take (iPhone Safari) and the app isn't installed.
+  const [tip, setTip] = useState<null | { bars: boolean }>(null);
   useEffect(() => {
-    if (!full || !touch) return setTipOn(false);
-    setTipOn(true);
-    const id = window.setTimeout(() => setTipOn(false), 7000);
-    return () => window.clearTimeout(id);
+    setTip(null);
+    if (!full || !touch) return;
+    const show = window.setTimeout(() => setTip({ bars: !document.fullscreenElement && !isInstalledApp() }), 900);
+    const hide = window.setTimeout(() => setTip(null), 11000);
+    return () => {
+      window.clearTimeout(show);
+      window.clearTimeout(hide);
+    };
   }, [full, touch]);
-  const tips = tipOn
-    ? [portrait && copy.fullscreen.rotate, !canFullscreenPage() && !isInstalledApp() && copy.fullscreen.install].filter(Boolean)
+  const tips = tip
+    ? [portrait && copy.fullscreen.rotate, ...(tip.bars ? [copy.fullscreen.hideBars, copy.fullscreen.install] : [])].filter(Boolean)
     : [];
 
   return (

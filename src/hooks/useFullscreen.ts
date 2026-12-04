@@ -4,9 +4,6 @@ import { useCallback, useEffect, useState } from 'react';
 type Orientation = { lock?: (o: 'landscape') => Promise<void>; unlock?: () => void };
 const orientation = () => (screen as Screen & { orientation?: Orientation }).orientation;
 
-/** True when the page itself can go full screen (not on iPhone, where only videos can). */
-export const canFullscreenPage = () => typeof document !== 'undefined' && document.fullscreenEnabled === true;
-
 /** Running from the home screen, with no browser bars. */
 export const isInstalledApp = () =>
   window.matchMedia('(display-mode: standalone)').matches ||
