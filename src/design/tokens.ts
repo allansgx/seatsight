@@ -80,6 +80,12 @@ export const motion = {
 
 export const render = {
   maxDpr: { desktop: 2, mobile: 1.5 },
+  /** The resolution never drops below this pixel ratio, however slow the device. */
+  minDpr: 0.6,
+  /** Drawing-buffer cap in device pixels (≈ 1440p); bigger canvases render slightly softer. */
+  maxPixels: 3.2e6,
+  /** While dragging, a median frame slower than this (≈ 40 fps) lowers the resolution a step. */
+  slowFrameMs: 25,
   exposure: 1.0,
   screenFps: 30,
 } as const;

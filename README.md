@@ -54,6 +54,7 @@ All of this lives in [`src/domain/`](src/domain) as pure functions with Vitest t
 - **Rendering on demand** (`frameloop="demand"`). The only thing that moves on its own is the film on the screen, which runs on a 30 fps heartbeat; it stops when the tab is hidden or reduced motion is on.
 - **Instanced meshes:** about 46 draw calls for the whole room, even when it is sold out.
 - **Capped pixel ratio** (1.5 on phones, 2 on desktop), no shadow maps, and flat shading baked into vertex colours.
+- **Adaptive resolution:** the drawing buffer stays under about 3.2 million pixels, so a full-screen or Retina canvas renders slightly softer instead of dropping frames. While you drag the camera, frame times are measured; if the median is slower than about 40 fps, the pixel cap drops a step below what was drawn, down to a 0.6 pixel ratio at most. A step that doesn't make frames faster (the CPU is the bottleneck) is undone. The cap is in pixels, so leaving full screen gives the smaller canvas its sharpness back.
 - **The 2D interface ships first** (≈ 98 KB gzipped). The 3D scene is lazy-loaded in parallel chunks: three.js (≈ 297 KB), React Three Fiber + GSAP (≈ 82 KB) and the scene code (≈ 12 KB). three.js has its own long-lived chunk, so app updates don't download it again.
 
 ## Tech

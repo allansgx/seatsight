@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { colors, render } from '../design/tokens';
@@ -14,6 +14,7 @@ import { UserAvatar } from './UserAvatar';
 import { GroupFriends } from './GroupFriends';
 import { TallPerson } from './TallPerson';
 import { CameraRig } from './CameraRig';
+import { AdaptiveResolution } from './AdaptiveResolution';
 import { Exits } from './Exits';
 import { ExitPath } from './ExitPath';
 import { Speakers } from './Speakers';
@@ -47,16 +48,18 @@ function ScreenHeartbeat() {
 export function CinemaCanvas() {
   const mobile = useMediaQuery('(max-width: 820px), (pointer: coarse)');
   const maxDpr = mobile ? render.maxDpr.mobile : render.maxDpr.desktop;
+  // AdaptiveResolution owns the pixel ratio; it lives up here so re-renders of the Canvas keep it.
+  const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, maxDpr));
 
   return (
     <Canvas
       frameloop="demand"
-      dpr={[1, maxDpr]}
+      dpr={dpr}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       camera={{ fov: 60, near: 0.05, far: 80, position: [0, 3, 12] }}
-      onCreated={({ gl, scene }) => {
+      onCreated={({ gl, scene, camera }) => {
         // Dev-only handle for perf checks (draw calls, triangles); stripped from production builds.
-        if (import.meta.env.DEV) Object.assign(window, { __seatsight: { gl, scene } });
+        if (import.meta.env.DEV) Object.assign(window, { __seatsight: { gl, scene, camera } });
         // Neutral keeps the flat, illustrated colours true (ACES would shift the reds to orange).
         gl.toneMapping = THREE.NeutralToneMapping;
         gl.toneMappingExposure = render.exposure;
@@ -64,6 +67,7 @@ export function CinemaCanvas() {
       }}
     >
       <ScreenHeartbeat />
+      <AdaptiveResolution maxDpr={maxDpr} onDpr={setDpr} />
       <Lighting />
       <Room />
       <Exits />
