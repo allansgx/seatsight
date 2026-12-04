@@ -71,5 +71,7 @@ function rawPose(mode: CameraMode, seat: Seat, layout: RoomLayout, seatFov: numb
     const offset = new THREE.Vector3(side * 1.3, 2.5, 5.2).applyAxisAngle(up, seat.yaw);
     return { position: target.clone().add(offset), target, fov: 50 };
   }
-  return { position: new THREE.Vector3(-7.9, 8.1, 2.4), target: new THREE.Vector3(0.6, 1.0, 10.6), fov: 54 };
+  // Pivot at head height over the middle rows: from up front it frames the room; from the back,
+  // brought down low, it looks across the heads at the screen.
+  return { position: new THREE.Vector3(-7.9, 9.0, 2.4), target: new THREE.Vector3(0.6, 2.4, 10.6), fov: 54 };
 }

@@ -5,11 +5,11 @@ import { ORBIT_CLEARANCE, keepInRoom } from '../cameraBounds';
 
 const layout = buildLayout(room4);
 const room = room4.room;
-const target = { x: 0.6, y: 1.0, z: 10.6 }; // the room view's pivot
+const target = { x: 0.6, y: 2.4, z: 10.6 }; // the room view's pivot
 
 describe('keepInRoom', () => {
   it('leaves a camera that is already inside where it is', () => {
-    const eye = { x: -7.9, y: 8.1, z: 2.4 }; // the room view's starting pose
+    const eye = { x: -7.9, y: 9.0, z: 2.4 }; // the room view's starting pose
     expect(keepInRoom(room, layout, target, eye)).toEqual(eye);
   });
 

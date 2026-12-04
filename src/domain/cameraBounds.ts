@@ -12,10 +12,10 @@ export const ORBIT_CLEARANCE = {
   back: 0.4,
   ceiling: 0.4,
   /**
-   * Above the floor under the camera: well over the heads seated there (~1.3 m), so a low orbit
-   * behind the seats still looks down over the rows instead of into the backrests.
+   * Above the floor under the camera: just over the heads seated there (~1.3 m), like standing
+   * at the back of the room, low enough to look across the rows at the screen.
    */
-  aboveFloor: 2.4,
+  aboveFloor: 1.5,
 } as const;
 
 /**
