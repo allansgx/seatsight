@@ -16,7 +16,7 @@
 - Stylised low-poly, flat colours, baked per-face shading (`shadeByNormal`). No external models or images.
 - Palette: wine / burgundy / plum, mauve ambient light, shadows tend to dark wine (never pure black).
 - Teal `#3ee0c0` is the ONLY accent (active button, selection, focus, avatar).
-- Concept: the cinema ticket and the moment before the film. Titles in Instrument Serif italic (sentence case), numbers/codes/signs in IBM Plex Mono, body DM Sans.
+- Concept: the cinema ticket and the moment before the film. Titles in Fredoka 600, a rounded sans (sentence case, never italic), numbers/codes/signs in IBM Plex Mono, body DM Sans.
 - The selected seat is a cream paper ticket (`SeatTicket`); the panel below it is four tabs (Pick, View, Exit, Sound). Don't add sections that make the page scroll on desktop: put them in a tab.
 - Coordinate system: screen wall at z = 0 facing +z, audience towards +z, y up, seat 1 on the left (-x).
 

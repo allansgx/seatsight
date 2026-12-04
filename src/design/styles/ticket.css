@@ -44,7 +44,7 @@
   min-width: 0;
 }
 
-/* Share: beside the seat number, where the big italic id leaves the paper empty. */
+/* Share: beside the seat number, where the big seat id leaves the paper empty. */
 .ticket {
   position: relative;
   container-type: inline-size;
@@ -111,9 +111,10 @@
 
 .ticket__seat {
   font-family: var(--font-display);
-  font-style: italic;
-  font-size: 62px;
-  line-height: 0.92;
+  font-weight: 600;
+  font-size: 56px;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
   margin: 6px 0 2px !important;
 }
 
@@ -129,8 +130,8 @@
   border: 1.5px solid currentColor;
   border-radius: 6px;
   font-family: var(--font-display);
-  font-style: italic;
-  font-size: 19px;
+  font-weight: 600;
+  font-size: 16px;
   line-height: 1.2;
   color: #a3223b;
   transform: rotate(-2.5deg);

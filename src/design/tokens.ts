@@ -65,17 +65,17 @@ export const colors = {
 } as const;
 
 /**
- * Display: an old-cinema serif, set in italic for titles. Mono: numbers, codes and signs, like
+ * Display: Fredoka, a rounded sans in semibold, for titles. Mono: numbers, codes and signs, like
  * the print on a ticket. Body: DM Sans.
  */
 export const fonts = {
-  display: `'Instrument Serif', 'Iowan Old Style', Georgia, serif`,
+  display: `'Fredoka', 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif`,
   mono: `'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace`,
   body: `'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif`,
 } as const;
 
 /** Family names as the Font Loading API wants them, to redraw canvas text once a face arrives. */
-export const fontFaces = { display: '"Instrument Serif"', mono: '"IBM Plex Mono"' } as const;
+export const fontFaces = { display: '"Fredoka"', mono: '"IBM Plex Mono"' } as const;
 
 export const radii = { card: 18, pill: 999, chip: 10, seat: 6 } as const;
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 40 } as const;
