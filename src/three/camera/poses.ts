@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { eyePosition, seatedEyeHeight, type RoomLayout, type Seat } from '../../domain/layout';
 import type { CameraMode } from '../../store/useCinemaStore';
+import { keepInRoom, type RoomSize } from '../../domain/cameraBounds';
 
 export interface Pose {
   position: THREE.Vector3;
@@ -31,7 +32,30 @@ export function seatFovFor(aspect: number): number {
   return THREE.MathUtils.clamp(v, SEAT_FOV, 88);
 }
 
-export function poseFor(mode: CameraMode, seat: Seat, layout: RoomLayout, seatFov: number, heightCm: number): Pose {
+/** Orbit limits per mode. The room itself also bounds both (keepInRoom), so the polar limits are loose. */
+export const ORBIT_LIMITS = {
+  room: { minDistance: 3, maxDistance: 12, minPolarAngle: 0.05, maxPolarAngle: 1.42 },
+  me: { minDistance: 1.2, maxDistance: 8, minPolarAngle: 0.05, maxPolarAngle: 1.38 },
+} as const;
+
+export function poseFor(
+  mode: CameraMode,
+  seat: Seat,
+  layout: RoomLayout,
+  room: RoomSize,
+  seatFov: number,
+  heightCm: number,
+): Pose {
+  const pose = rawPose(mode, seat, layout, seatFov, heightCm);
+  if (mode !== 'seat') {
+    // Orbit poses start inside the room: from a back row, "See me" would sit behind the back wall.
+    const p = keepInRoom(room, layout, pose.target, pose.position);
+    pose.position.set(p.x, p.y, p.z);
+  }
+  return pose;
+}
+
+function rawPose(mode: CameraMode, seat: Seat, layout: RoomLayout, seatFov: number, heightCm: number): Pose {
   const sc = layout.screenCenter;
   if (mode === 'seat') {
     const e = eyePosition(seat, heightCm);

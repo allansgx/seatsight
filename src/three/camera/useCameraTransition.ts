@@ -3,13 +3,13 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 import { motion } from '../../design/tokens';
 import { useCinemaStore } from '../../store/useCinemaStore';
-import { anglesTo, poseFor } from './poses';
+import { anglesTo, ORBIT_LIMITS, poseFor } from './poses';
 import type { Rig } from './rig';
 
 /**
  * Mode or seat changes tween position, look target and FOV together (GSAP), lifting the path in
  * an arc so the camera glides over the seats instead of through them. At the end, room and me
- * hand the camera to OrbitControls with that mode's limits. The first pose and reduced motion
+ * hand the camera to OrbitControls with that mode's limits (ORBIT_LIMITS, inside the room). The first pose and reduced motion
  * jump straight there.
  */
 export function useCameraTransition(
@@ -21,13 +21,14 @@ export function useCameraTransition(
   const mode = useCinemaStore((s) => s.mode);
   const selected = useCinemaStore((s) => s.selected);
   const layout = useCinemaStore((s) => s.layout);
+  const room = useCinemaStore((s) => s.cfg.room);
   const recenterTick = useCinemaStore((s) => s.recenterTick);
   const first = useRef(true);
 
   useEffect(() => {
     const r = rig.current;
     const seat = layout.seats[selected];
-    const to = poseFor(mode, seat, layout, r.seatFov, r.heightCm);
+    const to = poseFor(mode, seat, layout, room, r.seatFov, r.heightCm);
     const c = r.controls!;
     c.enabled = false;
     r.transitioning = true;
@@ -45,21 +46,8 @@ export function useCameraTransition(
       r.transitioning = false;
       if (mode !== 'seat') {
         c.target.copy(to.target);
-        if (mode === 'room') {
-          c.minDistance = 4;
-          c.maxDistance = 12;
-          c.minPolarAngle = 0.35;
-          c.maxPolarAngle = 1.42;
-          c.minAzimuthAngle = 0.85;
-          c.maxAzimuthAngle = Math.PI * 2 - 0.85; // keep the camera on the screen half
-        } else {
-          c.minDistance = 2;
-          c.maxDistance = 8;
-          c.minPolarAngle = 0.2;
-          c.maxPolarAngle = 1.38;
-          c.minAzimuthAngle = -Infinity;
-          c.maxAzimuthAngle = Infinity;
-        }
+        // All the way round, behind the seats too: the room's walls are the limit (CameraRig).
+        Object.assign(c, ORBIT_LIMITS[mode], { minAzimuthAngle: -Infinity, maxAzimuthAngle: Infinity });
         c.enabled = true;
         c.update();
       }
@@ -103,5 +91,5 @@ export function useCameraTransition(
     return () => {
       tween.kill();
     };
-  }, [rig, mode, selected, layout, camera, invalidate, reduced, recenterTick]);
+  }, [rig, mode, selected, layout, room, camera, invalidate, reduced, recenterTick]);
 }
