@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { eyePosition } from '../domain/layout';
+import { keepInRoom } from '../domain/cameraBounds';
 import { useCinemaStore } from '../store/useCinemaStore';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { anglesTo, seatFovFor } from './camera/poses';
@@ -13,7 +14,7 @@ import { useCameraTransition } from './camera/useCameraTransition';
 
 /**
  * Owns the camera.
- *  - room / me: OrbitControls with per-mode limits.
+ *  - room / me: OrbitControls all the way round, kept inside the room (domain/cameraBounds).
  *  - seat: custom "look around" (drag, arrows, wheel or pinch to zoom, the phone's gyroscope)
  *    with yaw & pitch limits.
  * The pieces live in ./camera: poses and limits, the shared rig state, input, gyroscope and the
@@ -26,6 +27,7 @@ export function CameraRig() {
   const mode = useCinemaStore((s) => s.mode);
   const selected = useCinemaStore((s) => s.selected);
   const layout = useCinemaStore((s) => s.layout);
+  const room = useCinemaStore((s) => s.cfg.room);
   const myHeight = useCinemaStore((s) => s.myHeightCm);
   const reduced = useReducedMotion();
   const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
@@ -103,7 +105,14 @@ export function CameraRig() {
         Math.abs(l.wantYaw - l.yaw) > 1e-4 || Math.abs(l.wantPitch - l.pitch) > 1e-4 || Math.abs(l.wantFov - l.fov) > 1e-3;
       if (moving || gliding) invalidate();
     } else if (r.controls?.enabled) {
-      if (r.controls.update()) invalidate();
+      if (r.controls.update()) {
+        // Orbit all the way round, but never out of the room: behind the screen wall or under the
+        // tiers there is nothing to see. Next frame the controls read the corrected position.
+        const p = keepInRoom(room, layout, r.controls.target, camera.position);
+        camera.position.set(p.x, p.y, p.z);
+        camera.lookAt(r.controls.target);
+        invalidate();
+      }
     }
   });
 

@@ -7,7 +7,7 @@ import { useCinemaStore } from '../store/useCinemaStore';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { createAvatarGeometry } from './geometry';
 
-/** Blocky teal figure sitting in the chosen seat, plus a floating ring marker in the room view. */
+/** You: the audience's faceted bust in glowing teal, in the chosen seat, plus a floating ring in the room view. */
 export function UserAvatar() {
   const seat = useCinemaStore((s) => s.layout.seats[s.selected]);
   const mode = useCinemaStore((s) => s.mode);
@@ -45,6 +45,7 @@ export function UserAvatar() {
           emissive={colors.accent}
           emissiveIntensity={0.32}
           roughness={0.6}
+          flatShading
         />
       </mesh>
       <mesh ref={ring} rotation={[Math.PI / 2, 0, 0]} visible={mode === 'room'} raycast={() => null}>

@@ -7,7 +7,7 @@ import { heightScale, PERSON } from '../domain/body';
 import { createAvatarGeometry } from './geometry';
 
 /**
- * The rest of your group, seated next to you: the same blocky figure as your avatar in a softer,
+ * The rest of your group, seated next to you: the same faceted bust as your avatar in a softer,
  * non-glowing teal, so they read as "with you" without competing with you.
  */
 export function GroupFriends() {
@@ -41,6 +41,7 @@ export function GroupFriends() {
                 emissive={colors.accentSoft}
                 emissiveIntensity={0.12}
                 roughness={0.7}
+                flatShading
               />
             </mesh>
           </group>

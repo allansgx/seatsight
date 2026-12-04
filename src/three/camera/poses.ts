@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { eyePosition, seatedEyeHeight, type RoomLayout, type Seat } from '../../domain/layout';
 import type { CameraMode } from '../../store/useCinemaStore';
+import { keepInRoom, type RoomSize } from '../../domain/cameraBounds';
 
 export interface Pose {
   position: THREE.Vector3;
@@ -31,7 +32,30 @@ export function seatFovFor(aspect: number): number {
   return THREE.MathUtils.clamp(v, SEAT_FOV, 88);
 }
 
-export function poseFor(mode: CameraMode, seat: Seat, layout: RoomLayout, seatFov: number, heightCm: number): Pose {
+/** Orbit limits per mode. The room itself also bounds both (keepInRoom), so the polar limits are loose. */
+export const ORBIT_LIMITS = {
+  room: { minDistance: 3, maxDistance: 12, minPolarAngle: 0.05, maxPolarAngle: 1.42 },
+  me: { minDistance: 1.2, maxDistance: 8, minPolarAngle: 0.05, maxPolarAngle: 1.38 },
+} as const;
+
+export function poseFor(
+  mode: CameraMode,
+  seat: Seat,
+  layout: RoomLayout,
+  room: RoomSize,
+  seatFov: number,
+  heightCm: number,
+): Pose {
+  const pose = rawPose(mode, seat, layout, seatFov, heightCm);
+  if (mode !== 'seat') {
+    // Orbit poses start inside the room: from a back row, "See me" would sit behind the back wall.
+    const p = keepInRoom(room, layout, pose.target, pose.position);
+    pose.position.set(p.x, p.y, p.z);
+  }
+  return pose;
+}
+
+function rawPose(mode: CameraMode, seat: Seat, layout: RoomLayout, seatFov: number, heightCm: number): Pose {
   const sc = layout.screenCenter;
   if (mode === 'seat') {
     const e = eyePosition(seat, heightCm);
@@ -47,5 +71,7 @@ export function poseFor(mode: CameraMode, seat: Seat, layout: RoomLayout, seatFo
     const offset = new THREE.Vector3(side * 1.3, 2.5, 5.2).applyAxisAngle(up, seat.yaw);
     return { position: target.clone().add(offset), target, fov: 50 };
   }
-  return { position: new THREE.Vector3(-7.9, 8.1, 2.4), target: new THREE.Vector3(0.6, 1.0, 10.6), fov: 54 };
+  // Pivot at head height over the middle rows: from up front it frames the room; from the back,
+  // brought down low, it looks across the heads at the screen.
+  return { position: new THREE.Vector3(-7.9, 9.0, 2.4), target: new THREE.Vector3(0.6, 2.4, 10.6), fov: 54 };
 }
