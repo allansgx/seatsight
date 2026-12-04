@@ -31,7 +31,7 @@ export function LogisticsCard() {
         <div className="stats__item">
           <dt>
             {t.toExit}
-            <span className="stats__sub">{t.walk(l.exitSeconds)}</span>
+            <span className="stats__sub">{t.walk(l.exitSeconds, l.exit.steps)}</span>
           </dt>
           <dd>{t.metres(l.exit.distance)}</dd>
         </div>

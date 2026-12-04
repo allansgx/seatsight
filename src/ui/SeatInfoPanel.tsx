@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { copy } from '../copy/en';
 import { barcode } from '../domain/barcode';
+import { sightlineClearance } from '../domain/layout';
 import { logistics } from '../domain/logistics';
 import { viewQuality, type ViewQuality } from '../domain/viewQuality';
 import { useCinemaStore } from '../store/useCinemaStore';
@@ -74,8 +75,11 @@ export function SeatTicket() {
 
 /** "View" tab: why the seat scores what it does, part by part. */
 export function SeatInfoPanel() {
-  const { q } = useQuality();
+  const { seat, q } = useQuality();
   const g = q.geometry;
+  const layout = useCinemaStore((s) => s.layout);
+  const bottom = useCinemaStore((s) => s.cfg.screen.bottomHeight);
+  const clearance = useMemo(() => sightlineClearance(layout, bottom, seat), [layout, bottom, seat]);
 
   const parts = [
     { key: 'size', value: q.parts.size, help: copy.quality.partsHelp.size(g.horizontalFov) },
@@ -114,6 +118,13 @@ export function SeatInfoPanel() {
         <div>
           <dt>{copy.info.fov}</dt>
           <dd>{copy.info.degrees(g.horizontalFov)}</dd>
+        </div>
+        <div>
+          <dt>
+            {copy.info.clearance}
+            <span className="info__sub">{copy.info.clearanceHelp}</span>
+          </dt>
+          <dd>{clearance === null ? copy.info.clearanceFront : copy.info.cm(clearance)}</dd>
         </div>
       </dl>
     </section>

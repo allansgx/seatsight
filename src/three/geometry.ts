@@ -78,7 +78,7 @@ export function createSeatGeometry(seatPitch: number): THREE.BufferGeometry {
 export function createAvatarGeometry(): THREE.BufferGeometry {
   return mergedBoxes([
     { size: [0.36, 0.5, 0.22], pos: [0, 0.75, 0.12], rotX: 0.1 }, // torso
-    { size: [0.25, 0.27, 0.25], pos: [0, 1.17, 0.14] }, // head
+    { size: [0.25, 0.27, 0.25], pos: [0, 1.14, 0.14] }, // head: top ~12 cm above the eyes
     { size: [0.15, 0.13, 0.44], pos: [-0.1, 0.52, -0.12] }, // thigh L
     { size: [0.15, 0.13, 0.44], pos: [0.1, 0.52, -0.12] }, // thigh R
     { size: [0.13, 0.45, 0.14], pos: [-0.1, 0.26, -0.33], shade: 0.85 }, // shin L

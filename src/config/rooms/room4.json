@@ -8,7 +8,7 @@
   "seating": {
     "distanceToScreen": 6.2,
     "rowPitch": 1.2,
-    "seatPitch": 0.64,
+    "seatPitch": 0.6,
     "rake": 0.34,
     "curvature": 0.008,
     "aisles": [{ "afterSeat": 7, "width": 1.3 }]

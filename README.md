@@ -24,8 +24,8 @@ The seat you pick is printed as a **ticket** at the top of the panel: seat code,
 Each seat also gets:
 
 - **A heat map:** colour every seat, on the map and in 3D, by its view score, by how much of the subtitles a tall person in front would hide, or by how good the sound is there. The best free seats stand out at a glance.
-- **A view score (0–100)** from screen size in your field of view, how far off-centre you sit, and the neck angle to the centre of the screen. The View tab explains which factor costs the most points.
-- **Getting in and out:** how many people stand up for you, walking distance and time to the exit and the restrooms.
+- **A view score (0–100)** from screen size in your field of view, how far off-centre you sit, and the neck angle to the centre of the screen. The View tab explains which factor costs the most points, and gives the seat's clearance over the row ahead (the sightline "C-value" auditorium designers use).
+- **Getting in and out:** how many people stand up for you, walking distance, time and steps to the exit, and the distance to the restrooms.
 - **Sound from this seat:** a generated soundtrack played through five virtual speakers with HRTF panning, so you hear the left/right balance and the surround envelopment of that seat. There is also a speaker check. In "From seat" the sound turns with your head.
 
 ## Design
@@ -41,10 +41,13 @@ The idea behind the look is the cinema ticket and the moment before the film sta
 
 Everything is computed from a single room description, [`src/config/rooms/room4.json`](src/config/rooms/room4.json): room size, screen, rows, rake, curvature, aisles, doors and speakers. It is validated with zod. Nothing in the scene is hand-placed.
 
+The sizes follow real cinemas: 1.2 m between rows (the minimum in the UNIC cinema design handbook), 60 cm seat centres and a 45 cm seat height (as in manufacturers' data sheets), seated eyes 1.15 m above the floor, and the top of the head about 10 cm above the eyes, as sightline guides assume. The 34 cm rise per row is typical of stadium seating. In the aisles each row is split into two 17 cm steps, as codes require for aisle stairs, with a light on every step.
+
 - **View score:** angular screen width (ideal 45–60°), horizontal offset from the centre line (ideal under 8°) and vertical neck angle (ideal −6° to 12°). Each becomes a 0–1 plateau score; they are weighted 40/30/30, and the worst factor pulls the total down further.
 - **Occlusion:** the person in front is modelled as the same shapes as the 3D figure: a sphere for the head and hair and a cylinder for the torso, both scaled to their height. The screen is sampled as a grid of points, and a ray is cast from your eyes to every sample. The result is the share of the screen and of the subtitle band (bottom 20%) that is hidden. It is compared with an average 175 cm adult and with the same room without stadium rake.
 - **Your height:** only the body above the cushion scales, so seated eye height is `0.45 m + 0.70 m × height / 175 cm`. A 35 cm difference in height moves your eyes about 12 cm.
-- **Logistics:** routes follow the row lane, then an aisle, the cross-walk and finally the door. The side of the row that makes fewer people stand up wins; ties go to the shorter walk. Walking speed is 1.1 m/s.
+- **Sightline clearance:** the line from your eyes to the bottom edge of the screen, measured above the eyes of the person in the row ahead. About 12 cm or more keeps their head below the picture.
+- **Logistics:** routes follow the row lane, then an aisle, the cross-walk and finally the door. Steps are counted along the way. The side of the row that makes fewer people stand up wins; ties go to the shorter walk. Walking speed is 1.1 m/s.
 - **Sound:** inverse-distance attenuation (reference 4 m) from each speaker to your ears. Balance is the left-versus-right gain difference; envelopment is the share of energy that comes from the surrounds.
 - **Groups:** every run of free neighbours in a row (never across an aisle) is rated 55% view, 20% tall-person risk, 15% sound and 10% people standing up. The worst view in the block pulls the rating down, so nobody is stuck with a bad seat for the others' sake. The three best blocks that don't overlap are suggested.
 - **Heat map:** each layer has a fixed scale, so a colour always means the same thing: view score 40 → 100, subtitles hidden 25% → 0%, and a sound score that is half left–right balance and half being inside the surround field. The colours form a single-hue ramp whose lightness rises with the value, so they read without relying on hue.

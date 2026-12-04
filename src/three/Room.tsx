@@ -40,15 +40,43 @@ export function Room() {
     return mergedBoxes(parts.map((p) => ({ ...p, shade: 1 })));
   }, [W, D, layout]);
 
-  // Small warm LED strips on the edge of every step, in the centre aisle and both side aisles.
+  // Aisle stairs: each tier's rise is split into steps no taller than a comfortable stair, as in
+  // a real stadium room. The extra treads sit in the aisles, in the back part of the lower tier.
+  const aisleSteps = useMemo(() => {
+    const n = layout.stepsPerRow;
+    const parts: { size: [number, number, number]; pos: [number, number, number] }[] = [];
+    if (n <= 1) return null;
+    layout.tiers.forEach((t, i) => {
+      const next = layout.tiers[i + 1];
+      if (!next) return;
+      const tread = (t.zBack - t.zFront) / n;
+      const rise = (next.floorY - t.floorY) / n;
+      for (let j = 1; j < n; j++) {
+        const z0 = t.zFront + j * tread;
+        const h = j * rise + 0.2; // down into the tier, like the tier blocks
+        layout.aisleSpans.forEach(([x0, x1]) =>
+          parts.push({ size: [x1 - x0, h, t.zBack - z0], pos: [(x0 + x1) / 2, t.floorY + j * rise - h / 2, (z0 + t.zBack) / 2] }),
+        );
+      }
+    });
+    return mergedBoxes(parts);
+  }, [layout]);
+
+  // Small warm LED strips on the nosing of every step, in the centre aisle and both side aisles.
   const aisleLights = useMemo(() => {
     const last = layout.aisleXs.length - 1;
+    const n = layout.stepsPerRow;
     const list: { pos: [number, number, number]; w: number }[] = [];
-    layout.tiers.forEach((t) => {
-      if (t.floorY <= 0) return;
-      layout.aisleXs.forEach((x, i) =>
-        list.push({ pos: [x, t.floorY - 0.03, t.zFront - 0.007], w: i === 0 || i === last ? 0.8 : 0.55 }),
-      );
+    layout.tiers.forEach((t, i) => {
+      const w = (k: number) => (k === 0 || k === last ? 0.8 : 0.55);
+      if (t.floorY > 0) layout.aisleXs.forEach((x, k) => list.push({ pos: [x, t.floorY - 0.03, t.zFront - 0.007], w: w(k) }));
+      const next = layout.tiers[i + 1];
+      if (!next) return;
+      const tread = (t.zBack - t.zFront) / n;
+      for (let j = 1; j < n; j++) {
+        const y = t.floorY + ((next.floorY - t.floorY) * j) / n;
+        layout.aisleXs.forEach((x, k) => list.push({ pos: [x, y - 0.03, t.zFront + j * tread - 0.007], w: w(k) }));
+      }
     });
     return list;
   }, [layout]);
@@ -86,6 +114,7 @@ export function Room() {
     <group>
       {/* Floor and stadium tiers */}
       <mesh geometry={tiers} material={shaded(colors.room.tier)} />
+      {aisleSteps && <mesh geometry={aisleSteps} material={shaded(colors.room.tier)} />}
 
       {/* Stage: low dark step under the screen */}
       <mesh geometry={stage} material={shaded(colors.room.stageTop)} />

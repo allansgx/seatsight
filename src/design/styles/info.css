@@ -22,6 +22,16 @@
 .info__list dd {
   margin: 0;
   font-weight: 700;
+  white-space: nowrap;
+}
+
+/* A line of explanation under a figure's name. */
+.info__sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  opacity: 0.8;
 }
 
 .info__verdict {

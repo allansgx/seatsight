@@ -139,6 +139,11 @@ export const copy = {
     fov: 'Screen in your field of view',
     meters: (m: number) => `${m.toFixed(1)} m`,
     degrees: (d: number) => `${Math.round(d)}°`,
+    clearance: 'Clearance over the row ahead',
+    /** How auditorium designers judge it: heads reach ~10 cm above the eyes. */
+    clearanceHelp: 'Your sightline to the bottom of the screen, above their eyes. Designers aim for 12 cm or more.',
+    clearanceFront: 'Front row',
+    cm: (m: number) => `${Math.round(m * 100)} cm`,
   },
 
   quality: {
@@ -199,7 +204,8 @@ export const copy = {
     standUp: 'stand up for you',
     standUpNone: 'nobody stands up',
     toExit: 'to the exit',
-    walk: (s: number) => `~${s} s walk`,
+    walk: (s: number, steps: number) =>
+      `~${s} s walk · ${steps === 0 ? 'no steps' : steps === 1 ? '1 step' : `${steps} steps`}`,
     toRestroom: 'to the restrooms',
     metres: (m: number) => `${Math.round(m)} m`,
     aisleNames: { left: 'left side aisle', centre: 'centre aisle', right: 'right side aisle' },

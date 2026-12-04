@@ -1,7 +1,7 @@
 import type { RoomConfig } from '../config/room.schema';
-import type { RoomLayout, Seat } from './layout';
+import { walkFloorYAt, type RoomLayout, type Seat } from './layout';
 
-/** Point on the floor plan (y comes from `floorYAt`). */
+/** Point on the floor plan (y comes from `walkFloorYAt`). */
 export type P2 = { x: number; z: number };
 export type AisleKind = 'left' | 'centre' | 'right';
 
@@ -11,6 +11,8 @@ export interface Route {
   points: P2[];
   /** Walking distance in metres (floor plan length; the steps are shallow). */
   distance: number;
+  /** Aisle steps climbed or descended on the way (none for a step-free route). */
+  steps: number;
 }
 
 export interface ExitRoute extends Route {
@@ -100,7 +102,23 @@ export function routeTo(
   pts.push(door);
 
   const points = pts.filter((p, i) => i === 0 || Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z) > 1e-3);
-  return { targetId: target.id, points, distance: pathLength(points) };
+  return { targetId: target.id, points, distance: pathLength(points), steps: countSteps(layout, points) };
+}
+
+/** Steps along a route: every change of floor height, in units of one aisle step. */
+export function countSteps(layout: RoomLayout, points: P2[]): number {
+  const tierRise = layout.tiers.length > 1 ? layout.tiers[1].floorY - layout.tiers[0].floorY : 0;
+  const rise = tierRise / layout.stepsPerRow;
+  if (rise <= 0) return 0;
+  let steps = 0;
+  let prev: number | null = null;
+  // Treads are a fraction of a metre deep; 5 cm samples can't jump over one.
+  for (const p of samplePath(points, 0.05)) {
+    const y = walkFloorYAt(layout, p.x, p.z);
+    if (prev !== null) steps += Math.round(Math.abs(y - prev) / rise);
+    prev = y;
+  }
+  return steps;
 }
 
 function nearest(routes: Route[]): Route | null {

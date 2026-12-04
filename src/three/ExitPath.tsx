@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { colors } from '../design/tokens';
-import { floorYAt } from '../domain/layout';
+import { walkFloorYAt } from '../domain/layout';
 import { logistics, samplePath } from '../domain/logistics';
 import { useCinemaStore } from '../store/useCinemaStore';
 import { useReducedMotion } from '../hooks/useReducedMotion';
@@ -59,9 +59,10 @@ export function ExitPath() {
 
   const path = useMemo(() => {
     const route = logistics(layout, cfg, seat, occupied).exit;
-    const samples = samplePath(route.points, SPACING).map((p) => ({ ...p, y: floorYAt(layout, p.z) + 0.01 }));
+    // Follows the aisle steps, not just the tiers.
+    const samples = samplePath(route.points, SPACING).map((p) => ({ ...p, y: walkFloorYAt(layout, p.x, p.z) + 0.01 }));
     const end = route.points[route.points.length - 1];
-    return { samples, end: { ...end, y: floorYAt(layout, end.z) + 0.012 }, length: route.distance };
+    return { samples, end: { ...end, y: walkFloorYAt(layout, end.x, end.z) + 0.012 }, length: route.distance };
   }, [layout, cfg, seat, occupied]);
 
   const color = useMemo(() => new THREE.Color(), []);
