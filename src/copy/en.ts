@@ -53,6 +53,30 @@ export const copy = {
     keys: 'Arrows move · Enter picks · Home / End: row ends',
   },
 
+  heat: {
+    groupLabel: 'Colour seats by',
+    layers: { status: 'Status', view: 'View', tall: 'Tall person', sound: 'Sound' },
+    explain: {
+      view: 'The view score of every seat, from your eye height.',
+      tall: (cm: number) => `How much of the subtitles someone ${cm} cm tall in front would hide.`,
+      sound: 'How evenly the speakers reach each seat, and whether the surround sound wraps around you.',
+    },
+    worse: 'Worse',
+    better: 'Better',
+    ends: {
+      view: ['40', '100'],
+      tall: ['25%+', '0%'],
+      sound: ['uneven', 'even'],
+    },
+    taken: 'Taken',
+    /** Appended to each seat's label and tooltip while a layer is on. */
+    detail: {
+      view: (v: number) => `view score ${Math.round(v)}`,
+      tall: (v: number) => `${Math.round(v * 100)}% of the subtitles hidden by a tall person`,
+      sound: (v: number) => `sound score ${Math.round(v * 100)}`,
+    },
+  },
+
   info: {
     row: 'Row',
     seat: 'Seat',

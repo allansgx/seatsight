@@ -19,6 +19,7 @@
 
 Each seat also gets:
 
+- **A heat map:** colour every seat, on the map and in 3D, by its view score, by how much of the subtitles a tall person in front would hide, or by how good the sound is there. The best free seats stand out at a glance.
 - **A view score (0–100)** from screen size in your field of view, how far off-centre you sit, and the neck angle to the centre of the screen. The card explains which factor costs the most points.
 - **Getting in and out:** how many people stand up for you, walking distance and time to the exit and the restrooms.
 - **Sound from this seat:** a generated soundtrack played through five virtual speakers with HRTF panning, so you hear the left/right balance and the surround envelopment of that seat. There is also a speaker check. In "From seat" the sound turns with your head.
@@ -32,6 +33,7 @@ Everything is computed from a single room description, [`src/config/rooms/room4.
 - **Your height:** only the body above the cushion scales, so seated eye height is `0.45 m + 0.70 m × height / 175 cm`. A 35 cm difference in height moves your eyes about 12 cm.
 - **Logistics:** routes follow the row lane, then an aisle, the cross-walk and finally the door. The side of the row that makes fewer people stand up wins; ties go to the shorter walk. Walking speed is 1.1 m/s.
 - **Sound:** inverse-distance attenuation (reference 4 m) from each speaker to your ears. Balance is the left-versus-right gain difference; envelopment is the share of energy that comes from the surrounds.
+- **Heat map:** each layer has a fixed scale, so a colour always means the same thing: view score 40 → 100, subtitles hidden 25% → 0%, and a sound score that is half left–right balance and half being inside the surround field. The colours form a single-hue ramp whose lightness rises with the value, so they read without relying on hue.
 
 All of this lives in [`src/domain/`](src/domain) as pure functions with Vitest tests.
 

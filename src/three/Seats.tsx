@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
-import { colors } from '../design/tokens';
+import { colors, heatColor } from '../design/tokens';
 import { useCinemaStore } from '../store/useCinemaStore';
+import { useHeatMap } from '../store/useHeatMap';
 import { createSeatGeometry } from './geometry';
 import { crowdSync } from './crowdSync';
 
@@ -12,6 +13,7 @@ const C = {
   pwd: new THREE.Color(colors.seat.pwd),
   hover: new THREE.Color(colors.seat.hover),
   selected: new THREE.Color(colors.accent),
+  white: new THREE.Color('#ffffff'),
 };
 
 export function Seats() {
@@ -24,6 +26,8 @@ export function Seats() {
   const invalidate = useThree((s) => s.invalidate);
   const ref = useRef<THREE.InstancedMesh>(null);
   const geometry = useMemo(createSeatGeometry, []);
+  const heat = useHeatMap();
+  const heatColors = useMemo(() => (heat ? Array.from(heat.t, (t) => new THREE.Color(heatColor(t))) : null), [heat]);
 
   useLayoutEffect(() => {
     const mesh = ref.current!;
@@ -45,17 +49,21 @@ export function Seats() {
     const shown = crowdSync.shown.length === seats.length ? crowdSync.shown : null;
     const c = new THREE.Color();
     seats.forEach((s) => {
+      const base = heatColors ? heatColors[s.index] : s.pwd ? C.pwd : C.free;
       if (s.index === selected) c.copy(C.selected);
-      else if (s.index === hovered && !occupied.has(s.index)) c.copy(C.hover);
-      else {
+      else if (s.index === hovered && !occupied.has(s.index)) {
+        // On the heat map the hover only brightens, so the seat keeps its value colour.
+        if (heatColors) c.copy(base).lerp(C.white, 0.35);
+        else c.copy(C.hover);
+      } else {
         const sat = shown ? shown[s.index] : occupied.has(s.index) ? 1 : 0;
-        c.copy(s.pwd ? C.pwd : C.free).lerp(C.taken, Math.min(1, Math.max(0, sat)));
+        c.copy(base).lerp(C.taken, Math.min(1, Math.max(0, sat)));
       }
       mesh.setColorAt(s.index, c);
     });
     mesh.instanceColor!.needsUpdate = true;
     painted.current = crowdSync.version;
-  }, [seats, occupied, selected, hovered]);
+  }, [seats, occupied, selected, hovered, heatColors]);
 
   useLayoutEffect(() => {
     paint();

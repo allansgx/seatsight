@@ -3,6 +3,7 @@ import { room4, type RoomConfig } from '../config/room.schema';
 import { buildLayout, type RoomLayout } from '../domain/layout';
 import { arrivalRanks, occupiedSet } from '../domain/occupancy';
 import { body } from '../design/tokens';
+import type { HeatLayer } from '../domain/heatmap';
 
 export type CameraMode = 'seat' | 'me' | 'room';
 /** off · on · the user refused permission · no sensor data arrived. */
@@ -31,8 +32,11 @@ interface CinemaState {
   checking: string | null;
   /** Look around in "From seat" by moving the phone. */
   gyro: GyroState;
+  /** Colour the seats by a measure instead of by status; null = status colours. */
+  heat: HeatLayer | null;
 
   select: (index: number) => void;
+  setHeat: (heat: HeatLayer | null) => void;
   setGyro: (gyro: GyroState) => void;
   setSound: (sound: 'off' | 'on') => void;
   setMyHeight: (cm: number) => void;
@@ -74,8 +78,11 @@ export const useCinemaStore = create<CinemaState>((set, get) => ({
   sound: 'off',
   checking: null,
   gyro: 'off',
+  heat: null,
 
   setGyro: (gyro) => set({ gyro }),
+  // The colours are read across the whole room, so turning a layer on leaves the first-person view.
+  setHeat: (heat) => set((s) => (heat && s.mode === 'seat' ? { heat, mode: 'room' } : { heat })),
   setSound: (sound) => set(sound === 'off' ? { sound, checking: null } : { sound }),
   setChecking: (checking) => set({ checking }),
   setMyHeight: (cm) => set({ myHeightCm: Math.round(Math.min(body.maxHeightCm, Math.max(body.minHeightCm, cm))) }),

@@ -19,6 +19,11 @@ export const colors = {
     pwd: '#c9607a',
     hover: '#d8475f',
   },
+  /**
+   * Seat heat map: one wine hue, worst (dark, recedes) → best (light, pops). Every step stays
+   * ≥ 2:1 on the card surface, and lightness rises monotonically so it reads without hue.
+   */
+  heat: ['#7e2a45', '#a2304b', '#c84a5e', '#e8828f', '#fbd0d0'],
   accent: '#3ee0c0', // the ONLY accent colour
   accentInk: '#06201a', // text on accent
 
@@ -89,6 +94,23 @@ export const body = {
   seatHeight: 0.45,
 } as const;
 
+/** Colour on the heat ramp for t in 0..1 (0 = worst), interpolated between the stops in sRGB. */
+export function heatColor(t: number): string {
+  const stops = colors.heat;
+  const x = Math.min(1, Math.max(0, t)) * (stops.length - 1);
+  const i = Math.min(stops.length - 2, Math.floor(x));
+  const f = x - i;
+  const a = parseInt(stops[i].slice(1), 16);
+  const b = parseInt(stops[i + 1].slice(1), 16);
+  let out = 0;
+  for (const shift of [16, 8, 0]) {
+    const ca = (a >> shift) & 255;
+    const cb = (b >> shift) & 255;
+    out |= Math.round(ca + (cb - ca) * f) << shift;
+  }
+  return `#${out.toString(16).padStart(6, '0')}`;
+}
+
 export function applyCssVariables(root: HTMLElement = document.documentElement): void {
   const vars: Record<string, string> = {
     '--page-from': colors.page.from,
@@ -104,6 +126,7 @@ export function applyCssVariables(root: HTMLElement = document.documentElement):
     '--seat-taken': colors.seat.taken,
     '--seat-pwd': colors.seat.pwd,
     '--seat-hover': colors.seat.hover,
+    '--heat-ramp': `linear-gradient(90deg, ${colors.heat.join(', ')})`,
     '--accent': colors.accent,
     '--accent-ink': colors.accentInk,
     '--font-display': fonts.display,
