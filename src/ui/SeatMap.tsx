@@ -1,89 +1,157 @@
-import { Fragment, useMemo } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { copy } from '../copy/en';
 import type { Seat } from '../domain/layout';
+import { gridMoveForKey, moveInGrid, seatRows } from '../domain/seatGrid';
+import { viewQuality } from '../domain/viewQuality';
 import { useCinemaStore } from '../store/useCinemaStore';
 
-/** 2D seat map, kept in sync with the 3D scene through the store. */
+type SeatState = 'selected' | 'taken' | 'pwd' | 'free';
+
+/**
+ * 2D seat map, kept in sync with the 3D scene through the store.
+ *
+ * Accessibility: an ARIA grid with a roving tabindex. Tab lands on one seat (yours), the arrow keys
+ * walk the room, Enter / Space picks. The focused seat lights up in 3D too, and picking a seat in
+ * 3D moves the grid's focus point there.
+ */
 export function SeatMap() {
   const layout = useCinemaStore((s) => s.layout);
-  const tooClose = useCinemaStore((s) => s.cfg.tooCloseRows);
+  const cfg = useCinemaStore((s) => s.cfg);
+  const myHeight = useCinemaStore((s) => s.myHeightCm);
   const occupied = useCinemaStore((s) => s.occupied);
   const selected = useCinemaStore((s) => s.selected);
   const hovered = useCinemaStore((s) => s.hovered);
   const select = useCinemaStore((s) => s.select);
   const hover = useCinemaStore((s) => s.hover);
 
-  const rows = useMemo(() => {
-    const map = new Map<string, Seat[][]>();
-    for (const s of layout.seats) {
-      if (!map.has(s.row)) map.set(s.row, []);
-      const blocks = map.get(s.row)!;
-      (blocks[s.block] ??= []).push(s);
-    }
-    return layout.rowLabels.map((label) => ({ label, blocks: map.get(label)! }));
-  }, [layout]);
+  const grid = useMemo(() => seatRows(layout), [layout]);
+  const scores = useMemo(() => layout.seats.map((s) => viewQuality(s, cfg, myHeight)), [layout, cfg, myHeight]);
 
-  const lastTooClose = Math.max(...tooClose.map((r) => layout.rowLabels.indexOf(r)));
+  // Roving focus point: follows your seat until the keyboard takes over.
+  const [active, setActive] = useState(selected);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const cells = useRef(new Map<number, HTMLDivElement>());
+  useEffect(() => {
+    if (!gridRef.current?.contains(document.activeElement)) setActive(selected);
+  }, [selected]);
+
+  const lastTooClose = Math.max(...cfg.tooCloseRows.map((r) => layout.rowLabels.indexOf(r)));
   const total = layout.seats.length;
   const free = total - occupied.size;
 
-  const stateOf = (s: Seat) => {
+  const stateOf = (s: Seat): SeatState => {
     if (s.index === selected) return 'selected';
     if (occupied.has(s.index)) return 'taken';
     return s.pwd ? 'pwd' : 'free';
   };
   const stateText = { selected: copy.map.stateSelected, taken: copy.map.stateTaken, pwd: copy.map.statePwd, free: copy.map.stateFree };
+  const labelFor = (s: Seat, st: SeatState) => {
+    if (st === 'taken') return copy.map.seatLabel(s.id, stateText[st], '');
+    const q = scores[s.index];
+    const details = [copy.map.viewDetail(q.score, copy.quality.labels[q.label])];
+    if (s.aisleSeat) details.push(copy.map.aisle);
+    return copy.map.seatLabel(s.id, stateText[st], details.join(', '));
+  };
+
+  /** Mirror the keyboard focus in the 3D room (free seats only, like the mouse hover). */
+  const preview = (s: Seat) => hover(stateOf(s) === 'free' || stateOf(s) === 'pwd' ? s.index : null);
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const from = layout.seats[active];
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      select(from.index);
+      hover(null);
+      return;
+    }
+    const move = gridMoveForKey(e.key, e.ctrlKey || e.metaKey);
+    if (!move) return;
+    e.preventDefault();
+    const next = moveInGrid(grid, from, move);
+    setActive(next);
+    cells.current.get(next)?.focus();
+  };
 
   return (
-    <section className="card seatmap" aria-labelledby="seatmap-title">
+    <section id="seat-map" className="card seatmap" aria-labelledby="seatmap-title">
       <h2 id="seatmap-title" className="visually-hidden">
         {copy.map.gridLabel}
       </h2>
+      <p id="seatmap-help" className="visually-hidden">
+        {copy.map.help}
+      </p>
       <div className="seatmap__screen" aria-hidden="true">
         <span>{copy.map.screen}</span>
       </div>
 
-      <div className="seatmap__rows">
-        {rows.map((row, ri) => (
-          <Fragment key={row.label}>
-            <div className="seatmap__row">
-              <span className="seatmap__label" aria-hidden="true">
-                {row.label}
-              </span>
-              {row.blocks.map((block, bi) => (
-                <div className="seatmap__block" key={bi}>
-                  {block.map((s) => {
-                    const st = stateOf(s);
-                    return (
-                      <button
-                        key={s.id}
-                        type="button"
-                        className={`seat seat--${st}${hovered === s.index ? ' is-hover' : ''}`}
-                        aria-label={copy.map.seatLabel(s.id, stateText[st])}
-                        aria-pressed={st === 'selected'}
-                        disabled={st === 'taken'}
-                        onClick={() => select(s.index)}
-                        onMouseEnter={() => st !== 'taken' && st !== 'selected' && hover(s.index)}
-                        onMouseLeave={() => hover(null)}
-                        title={s.id}
-                      >
-                        {s.pwd && st !== 'selected' && st !== 'taken' ? <PwdGlyph /> : null}
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
-              <span className="seatmap__label" aria-hidden="true">
-                {row.label}
-              </span>
-            </div>
-            {ri === lastTooClose && (
-              <div className="seatmap__divider" aria-hidden="true">
-                <span>{copy.map.tooClose}</span>
+      <div
+        ref={gridRef}
+        className="seatmap__rows"
+        role="grid"
+        aria-labelledby="seatmap-title"
+        aria-describedby="seatmap-help"
+        onKeyDown={onKeyDown}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) hover(null);
+        }}
+      >
+        {grid.map((row, ri) => {
+          const label = layout.rowLabels[ri];
+          const blocks: Seat[][] = [];
+          for (const s of row) (blocks[s.block] ??= []).push(s);
+          return (
+            <Fragment key={label}>
+              <div className="seatmap__row" role="row">
+                <span className="seatmap__label" role="rowheader" aria-label={copy.map.rowHeader(label)}>
+                  {label}
+                </span>
+                {blocks.map((block, bi) => (
+                  <div className="seatmap__block" role="none" key={bi}>
+                    {block.map((s) => {
+                      const st = stateOf(s);
+                      return (
+                        <div
+                          key={s.id}
+                          ref={(el) => {
+                            if (el) cells.current.set(s.index, el);
+                            else cells.current.delete(s.index);
+                          }}
+                          role="gridcell"
+                          tabIndex={s.index === active ? 0 : -1}
+                          className={`seat seat--${st}${hovered === s.index ? ' is-hover' : ''}`}
+                          aria-label={labelFor(s, st)}
+                          aria-selected={st === 'selected'}
+                          aria-disabled={st === 'taken' || undefined}
+                          onClick={() => {
+                            setActive(s.index);
+                            select(s.index);
+                          }}
+                          onFocus={() => {
+                            setActive(s.index);
+                            preview(s);
+                          }}
+                          onMouseEnter={() => st !== 'taken' && st !== 'selected' && hover(s.index)}
+                          onMouseLeave={() => hover(null)}
+                          title={s.id}
+                        >
+                          {s.pwd && st !== 'selected' && st !== 'taken' ? <PwdGlyph /> : null}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+                <span className="seatmap__label" aria-hidden="true">
+                  {label}
+                </span>
               </div>
-            )}
-          </Fragment>
-        ))}
+              {ri === lastTooClose && (
+                <div className="seatmap__divider" aria-hidden="true">
+                  <span>{copy.map.tooClose}</span>
+                </div>
+              )}
+            </Fragment>
+          );
+        })}
       </div>
 
       <ul className="seatmap__legend">
@@ -105,6 +173,9 @@ export function SeatMap() {
       </ul>
       <p className="seatmap__count" aria-live="polite">
         {copy.map.freeCount(free, total)}
+      </p>
+      <p className="seatmap__keys" aria-hidden="true">
+        {copy.map.keys}
       </p>
     </section>
   );

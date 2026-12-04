@@ -13,6 +13,14 @@ export const copy = {
   },
   modeGroupLabel: 'Camera view',
 
+  motion: {
+    button: 'Motion',
+    label: 'Motion: look around by moving your phone',
+    hint: 'Move your phone to look around',
+    denied: 'Motion access was refused. Drag to look around instead.',
+    unavailable: 'No motion sensor found. Drag to look around instead.',
+  },
+
   overlay: {
     seat: (id: string) => `You're in seat ${id}`,
     seatHint: 'Drag to look around · scroll to zoom',
@@ -32,12 +40,17 @@ export const copy = {
     legendTaken: 'Taken',
     legendPwd: 'Accessible',
     legendYou: 'Your seat',
-    seatLabel: (id: string, state: string) => `Seat ${id}, ${state}`,
+    seatLabel: (id: string, state: string, details: string) => `Seat ${id}, ${state}${details ? `, ${details}` : ''}`,
     stateFree: 'free',
     stateTaken: 'taken',
     statePwd: 'free, wheelchair accessible',
-    stateSelected: 'selected',
-    gridLabel: 'Seat map. Use arrow keys to move between seats and Enter to select.',
+    stateSelected: 'your seat',
+    viewDetail: (score: number, label: string) => `view score ${score}, ${label.toLowerCase()}`,
+    aisle: 'aisle seat',
+    rowHeader: (row: string) => `Row ${row}`,
+    gridLabel: 'Seat map',
+    help: 'Arrow keys move between seats. Home and End jump to the ends of a row, Page Up and Page Down to the front and back rows. Enter or Space picks the seat.',
+    keys: 'Arrows move · Enter picks · Home / End: row ends',
   },
 
   info: {
@@ -162,10 +175,14 @@ export const copy = {
     unsupported: 'Your browser does not support Web Audio, so sound is unavailable.',
   },
 
+  skipToMap: 'Skip to the seat map',
+
   tips: [
     'Drag to look around (or use the arrow keys).',
     'Mouse wheel: zoom into the screen while seated.',
     'Pick a seat on the map or click one in the room.',
+    'Keyboard: Tab into the seat map, then arrows and Enter.',
+    'On a phone, tap Motion in "From seat" and move it to look around.',
   ],
 
   loading: 'Setting up the room…',

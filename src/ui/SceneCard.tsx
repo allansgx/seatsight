@@ -2,6 +2,7 @@ import { Component, Suspense, lazy, type ReactNode } from 'react';
 import { copy } from '../copy/en';
 import { useCinemaStore, type CameraMode } from '../store/useCinemaStore';
 import { useMediaQuery } from '../hooks/useReducedMotion';
+import { motionSupported, requestMotion } from '../input/motion';
 
 const CinemaCanvas = lazy(() => import('../three/CinemaCanvas').then((m) => ({ default: m.CinemaCanvas })));
 
@@ -17,15 +18,51 @@ class WebGLBoundary extends Component<{ children: ReactNode }, { failed: boolean
 
 const MODES: CameraMode[] = ['seat', 'me', 'room'];
 
+/** Phone-only switch: look around the seated view by moving the device. */
+function MotionButton() {
+  const gyro = useCinemaStore((s) => s.gyro);
+  const setGyro = useCinemaStore((s) => s.setGyro);
+  const recenter = useCinemaStore((s) => s.recenter);
+  const on = gyro === 'on';
+  const toggle = async () => {
+    if (on) {
+      setGyro('off');
+      recenter(); // face the screen again
+      return;
+    }
+    // The permission prompt must come straight from this click (iOS).
+    setGyro((await requestMotion()) ? 'on' : 'denied');
+  };
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={copy.motion.label}
+      className={`motion-btn${on ? ' is-on' : ''}`}
+      onClick={toggle}
+    >
+      <svg viewBox="0 0 20 20" aria-hidden="true" className="motion-btn__icon">
+        <rect x="6.5" y="3" width="7" height="14" rx="1.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        <path d="M3.2 7.5a8 8 0 0 0 0 5M16.8 7.5a8 8 0 0 1 0 5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+      {copy.motion.button}
+    </button>
+  );
+}
+
 export function SceneCard() {
   const mode = useCinemaStore((s) => s.mode);
   const setMode = useCinemaStore((s) => s.setMode);
   const seatId = useCinemaStore((s) => s.layout.seats[s.selected].id);
+  const gyro = useCinemaStore((s) => s.gyro);
   const touch = useMediaQuery('(pointer: coarse)');
+  const showMotion = touch && mode === 'seat' && motionSupported();
 
   const title = mode === 'seat' ? copy.overlay.seat(seatId) : mode === 'me' ? copy.overlay.me(seatId) : copy.overlay.room;
-  const hint =
+  let hint: string =
     mode === 'seat' ? (touch ? copy.overlay.seatHintTouch : copy.overlay.seatHint) : mode === 'me' ? copy.overlay.meHint : copy.overlay.roomHint;
+  if (showMotion && gyro !== 'off') hint = gyro === 'on' ? copy.motion.hint : copy.motion[gyro];
 
   return (
     <section className="scene card" data-scene tabIndex={0} aria-label={`${title}. ${hint}`}>
@@ -35,12 +72,14 @@ export function SceneCard() {
         </Suspense>
       </WebGLBoundary>
 
-      <div className="scene__overlay" aria-live="polite">
+      <div className={`scene__overlay${showMotion ? ' scene__overlay--tool' : ''}`} aria-live="polite">
         <h2 className="scene__title" key={title}>
           {title}
         </h2>
-        <p className="scene__hint">{hint}</p>
+        <p className={`scene__hint${gyro === 'denied' || gyro === 'unavailable' ? ' scene__hint--warn' : ''}`}>{hint}</p>
       </div>
+
+      {showMotion && <MotionButton />}
 
       <div className="mode-switch" role="radiogroup" aria-label={copy.modeGroupLabel}>
         {MODES.map((m) => (

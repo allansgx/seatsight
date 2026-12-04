@@ -3,6 +3,19 @@ import { copy } from '../copy/en';
 export function Header() {
   return (
     <header className="header">
+      <a
+        href="#seat-map"
+        className="skip-link"
+        onClick={(e) => {
+          // Land on the grid's current seat, not just the section around it.
+          const cell = document.querySelector<HTMLElement>('#seat-map [role="gridcell"][tabindex="0"]');
+          if (!cell) return;
+          e.preventDefault();
+          cell.focus();
+        }}
+      >
+        {copy.skipToMap}
+      </a>
       <div className="header__inner">
         <div className="brand">
           <span className="brand__mark" aria-hidden="true" />

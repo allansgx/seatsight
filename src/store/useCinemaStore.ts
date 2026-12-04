@@ -5,6 +5,8 @@ import { arrivalRanks, occupiedSet } from '../domain/occupancy';
 import { body } from '../design/tokens';
 
 export type CameraMode = 'seat' | 'me' | 'room';
+/** off · on · the user refused permission · no sensor data arrived. */
+export type GyroState = 'off' | 'on' | 'denied' | 'unavailable';
 
 interface CinemaState {
   cfg: RoomConfig;
@@ -27,8 +29,11 @@ interface CinemaState {
   sound: 'off' | 'on';
   /** Speaker currently playing in the speaker check, or null. */
   checking: string | null;
+  /** Look around in "From seat" by moving the phone. */
+  gyro: GyroState;
 
   select: (index: number) => void;
+  setGyro: (gyro: GyroState) => void;
   setSound: (sound: 'off' | 'on') => void;
   setMyHeight: (cm: number) => void;
   setChecking: (id: string | null) => void;
@@ -68,7 +73,9 @@ export const useCinemaStore = create<CinemaState>((set, get) => ({
   myHeightCm: body.refHeightCm,
   sound: 'off',
   checking: null,
+  gyro: 'off',
 
+  setGyro: (gyro) => set({ gyro }),
   setSound: (sound) => set(sound === 'off' ? { sound, checking: null } : { sound }),
   setChecking: (checking) => set({ checking }),
   setMyHeight: (cm) => set({ myHeightCm: Math.round(Math.min(body.maxHeightCm, Math.max(body.minHeightCm, cm))) }),

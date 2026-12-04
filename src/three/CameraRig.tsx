@@ -7,6 +7,7 @@ import { motion } from '../design/tokens';
 import { eyePosition, seatedEyeHeight, type RoomLayout, type Seat } from '../domain/layout';
 import { useCinemaStore, type CameraMode } from '../store/useCinemaStore';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { deviceLook, lookStep, type Look } from '../domain/orientation';
 
 interface Pose {
   position: THREE.Vector3;
@@ -201,6 +202,41 @@ export function CameraRig() {
       focusTarget.removeEventListener('keydown', key);
     };
   }, [gl, camera, invalidate]);
+
+  // --- Gyroscope: the phone turns the seated view ---------------------------------------
+  // Adds how far the phone turned since the last reading, so dragging keeps working on top
+  // and the yaw / pitch limits act as soft stops instead of a hard reset.
+  const gyro = useCinemaStore((s) => s.gyro);
+  const setGyro = useCinemaStore((s) => s.setGyro);
+  useEffect(() => {
+    if (gyro !== 'on') return;
+    let prev: Look | null = null;
+    let gotData = false;
+    const onOrient = (e: DeviceOrientationEvent) => {
+      if (e.alpha == null || e.beta == null || e.gamma == null) return;
+      gotData = true;
+      const next = deviceLook(e.alpha, e.beta, e.gamma);
+      if (!next.reliable) {
+        prev = null; // pointing at the floor or ceiling: wait for a usable reading
+        return;
+      }
+      if (prev && modeRef.current === 'seat' && !transitioning.current) {
+        const step = lookStep(prev, next);
+        const l = look.current;
+        l.wantYaw = THREE.MathUtils.clamp(l.wantYaw + step.yaw, -LOOK_YAW_LIMIT, LOOK_YAW_LIMIT);
+        l.wantPitch = THREE.MathUtils.clamp(l.wantPitch + step.pitch, -LOOK_PITCH_DOWN, LOOK_PITCH_UP);
+        invalidate();
+      }
+      prev = next;
+    };
+    window.addEventListener('deviceorientation', onOrient);
+    // Desktops expose the event but never fire it; some phones send only nulls.
+    const timer = window.setTimeout(() => !gotData && setGyro('unavailable'), 1500);
+    return () => {
+      window.removeEventListener('deviceorientation', onOrient);
+      window.clearTimeout(timer);
+    };
+  }, [gyro, setGyro, invalidate]);
 
   // Portrait / landscape changes: widen or narrow the seated view.
   useEffect(() => {
