@@ -54,6 +54,8 @@ export function CinemaCanvas() {
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       camera={{ fov: 60, near: 0.05, far: 80, position: [0, 3, 12] }}
       onCreated={({ gl, scene }) => {
+        // Dev-only handle for perf checks (draw calls, triangles); stripped from production builds.
+        if (import.meta.env.DEV) Object.assign(window, { __seatsight: { gl, scene } });
         // Neutral keeps the flat, illustrated colours true (ACES would shift the reds to orange).
         gl.toneMapping = THREE.NeutralToneMapping;
         gl.toneMappingExposure = render.exposure;

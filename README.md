@@ -1,0 +1,81 @@
+# Seatsight
+
+**Preview the view from every cinema seat before you book.** Pick a seat and sit in it in 3D: see how big the screen looks, whether a tall person in front would block the subtitles, how far you are from the exit, and what the sound is like from there.
+
+**Live demo:** https://allansgx.github.io/seatsight/
+
+![Seatsight: the first-person view from seat F8, next to the seat map and the occupancy slider](docs/overview.jpg)
+
+> The session, room and occupancy are fictional demo data.
+
+## What it does
+
+| | |
+|---|---|
+| ![First-person view from the seat](docs/seat-view.jpg) | **From seat.** First-person view at your own eye height. Drag (or use the arrow keys) to look around, scroll or pinch to zoom. On a phone, turn on **Motion** and move the device to look around. |
+| ![The whole room from above, with the lit route to the exit](docs/exit-route.jpg) | **Whole room.** Orbit the auditorium and click any free seat. The crowd slider fills the room in arrival order; **Light my way out** draws floor lights from your seat to the nearest door. |
+| ![Third-person view of your avatar in the seat](docs/see-me.jpg) | **See me.** A third-person view of you in the seat, scaled to the height you set. |
+| ![A tall person seated in front, partly covering the screen](docs/tall-person.jpg) | **Height check.** Set your own height, then seat someone tall in front of you and see exactly how much of the screen and the subtitle band they hide. |
+
+Each seat also gets:
+
+- **A view score (0–100)** from screen size in your field of view, how far off-centre you sit, and the neck angle to the centre of the screen. The card explains which factor costs the most points.
+- **Getting in and out:** how many people stand up for you, walking distance and time to the exit and the restrooms.
+- **Sound from this seat:** a generated soundtrack played through five virtual speakers with HRTF panning, so you hear the left/right balance and the surround envelopment of that seat. There is also a speaker check. In "From seat" the sound turns with your head.
+
+## How the numbers are worked out
+
+Everything is computed from a single room description, [`src/config/rooms/room4.json`](src/config/rooms/room4.json): room size, screen, rows, rake, curvature, aisles, doors and speakers. It is validated with zod. Nothing in the scene is hand-placed.
+
+- **View score:** angular screen width (ideal 45–60°), horizontal offset from the centre line (ideal under 8°) and vertical neck angle (ideal −6° to 12°). Each becomes a 0–1 plateau score; they are weighted 40/30/30, and the worst factor pulls the total down further.
+- **Occlusion:** the person in front is modelled as the same shapes as the 3D figure: a sphere for the head and hair and a cylinder for the torso, both scaled to their height. The screen is sampled as a grid of points, and a ray is cast from your eyes to every sample. The result is the share of the screen and of the subtitle band (bottom 20%) that is hidden. It is compared with an average 175 cm adult and with the same room without stadium rake.
+- **Your height:** only the body above the cushion scales, so seated eye height is `0.45 m + 0.70 m × height / 175 cm`. A 35 cm difference in height moves your eyes about 12 cm.
+- **Logistics:** routes follow the row lane, then an aisle, the cross-walk and finally the door. The side of the row that makes fewer people stand up wins; ties go to the shorter walk. Walking speed is 1.1 m/s.
+- **Sound:** inverse-distance attenuation (reference 4 m) from each speaker to your ears. Balance is the left-versus-right gain difference; envelopment is the share of energy that comes from the surrounds.
+
+All of this lives in [`src/domain/`](src/domain) as pure functions with Vitest tests.
+
+## Accessibility
+
+- The seat map is an **ARIA grid with a roving tabindex**: Tab lands on your seat, the arrow keys move around the room, Home/End jump to the ends of a row, Page Up/Down to the front and back rows, and Enter or Space picks a seat.
+- Every seat is announced with its state, view score and whether it is an aisle seat. Taken seats stay reachable and are announced as unavailable.
+- Keyboard focus in the grid highlights the same seat in 3D, and picking a seat in 3D moves the grid's focus.
+- A "Skip to the seat map" link, visible focus rings, and live regions for changes in the scene and the occupancy.
+- `prefers-reduced-motion` gives instant camera moves and a still film.
+- If WebGL fails, the seat map and every card still work.
+
+## Performance
+
+- **Rendering on demand** (`frameloop="demand"`). The only thing that moves on its own is the film on the screen, which runs on a 30 fps heartbeat; it stops when the tab is hidden or reduced motion is on.
+- **Instanced meshes:** about 46 draw calls for the whole room, even when it is sold out.
+- **Capped pixel ratio** (1.5 on phones, 2 on desktop), no shadow maps, and flat shading baked into vertex colours.
+- **The 2D interface ships first** (≈ 94 KB gzipped). The 3D scene is lazy-loaded in parallel chunks: three.js (≈ 297 KB), React Three Fiber + GSAP (≈ 82 KB) and the scene code (≈ 12 KB). three.js has its own long-lived chunk, so app updates don't download it again.
+
+## Tech
+
+Vite · React 19 · TypeScript · React Three Fiber / three.js · Zustand · GSAP · Web Audio API · zod · Vitest
+
+```
+src/
+  config/   room JSON + zod schema
+  domain/   pure maths: layout, view score, occlusion, logistics, sound, occupancy, input
+  store/    Zustand: the single source of truth for the 3D scene and the 2D interface
+  three/    R3F scene: room, seats, crowd, camera rig, exits, speakers
+  audio/    Web Audio engine (generated soundtrack, HRTF panners, speaker check)
+  ui/       cards, seat map, overlays
+  copy/     all interface text
+  design/   design tokens (colours, type, timing) and CSS
+```
+
+## Run it locally
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm test         # domain tests
+npm run build    # type-check + production build in dist/
+```
+
+Pushes to `main` run the tests and the build on GitHub Actions and deploy to GitHub Pages ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)).
+
+The phone motion sensors need HTTPS, so try **Motion** on the deployed site rather than on a local network address.

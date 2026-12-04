@@ -22,6 +22,7 @@
 - Respect `prefers-reduced-motion` (instant camera moves, frozen film).
 
 ## Workflow
-- Phases: 1 room + modes ✔ · 2 view score + tall person ✔ · 3 logistics + crowd ✔ · 4 spatial audio ✔ · 5 gyro + accessible grid ✔ · 6 perf, README, deploy.
+- Phases: 1 room + modes ✔ · 2 view score + tall person ✔ · 3 logistics + crowd ✔ · 4 spatial audio ✔ · 5 gyro + accessible grid ✔ · 6 perf, README, deploy ✔ (Pages deploy runs once the repo is public).
+- Deploy: `.github/workflows/deploy.yml` builds with `--base=/<repo>/`; keep asset URLs relative to that base.
 - After visual changes, screenshot the three camera modes (desktop and 390px mobile) and compare with the reference prints.
 - `npm test`, `npm run build` must pass before finishing a phase.
