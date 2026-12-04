@@ -10,7 +10,7 @@ export const ORBIT_CLEARANCE = {
   wall: 0.7, // side walls, clear of the angled panels
   front: 0.8, // screen wall, clear of the curtains
   back: 0.4,
-  ceiling: 0.4,
+  ceiling: 0.7, // clear of the ceiling beams
   /**
    * Above the floor under the camera: just over the heads seated there (~1.3 m), like standing
    * at the back of the room, low enough to look across the rows at the screen.

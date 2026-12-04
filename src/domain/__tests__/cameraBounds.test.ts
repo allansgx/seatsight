@@ -9,7 +9,7 @@ const target = { x: 0.6, y: 2.4, z: 10.6 }; // the room view's pivot
 
 describe('keepInRoom', () => {
   it('leaves a camera that is already inside where it is', () => {
-    const eye = { x: -7.9, y: 9.0, z: 2.4 };
+    const eye = { x: -7.9, y: 8.5, z: 2.4 };
     expect(keepInRoom(room, layout, target, eye)).toEqual(eye);
   });
 

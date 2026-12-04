@@ -50,7 +50,7 @@ export function ProjectorBeam() {
     const dir = from.clone().sub(to).normalize();
     const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
     const m = new THREE.ShaderMaterial({
-      uniforms: { uColor: { value: new THREE.Color('#d9c8ff') }, uStrength: { value: 0.13 } },
+      uniforms: { uColor: { value: new THREE.Color('#d9c8ff') }, uStrength: { value: 0.1 } },
       vertexShader: vertex,
       fragmentShader: fragment,
       transparent: true,
