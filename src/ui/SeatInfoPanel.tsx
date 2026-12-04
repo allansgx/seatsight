@@ -1,12 +1,14 @@
-import { useMemo } from 'react';
-import { copy } from '../copy/en';
+import { useEffect, useMemo, useState } from 'react';
+import { useCopy, type Copy } from '../copy';
+import { shareUrl } from '../store/urlState';
+import { currentUrlState } from '../store/useUrlSync';
 import { barcode } from '../domain/barcode';
 import { clearanceVerdict, sightlineClearance } from '../domain/layout';
 import { logistics } from '../domain/logistics';
 import { viewQuality, type ViewQuality } from '../domain/viewQuality';
 import { useCinemaStore } from '../store/useCinemaStore';
 
-function why(q: ViewQuality): string {
+function why(copy: Copy, q: ViewQuality): string {
   const g = q.geometry;
   const w = copy.quality.why;
   if (q.label === 'tooClose')
@@ -38,10 +40,63 @@ function Barcode({ text }: { text: string }) {
 }
 
 /**
+ * Shares the cinema as you see it: the phone's share sheet on a touch screen, the clipboard
+ * elsewhere (a desktop share dialog is more in the way than a copied link).
+ */
+function ShareButton({ seatId, score }: { seatId: string; score: number }) {
+  const copy = useCopy();
+  const t = copy.ticket;
+  const [done, setDone] = useState<'copied' | 'failed' | null>(null);
+
+  useEffect(() => {
+    if (!done) return;
+    const id = window.setTimeout(() => setDone(null), 2400);
+    return () => window.clearTimeout(id);
+  }, [done]);
+
+  const share = async () => {
+    const url = shareUrl(currentUrlState());
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      try {
+        await navigator.share({ title: copy.meta.title, text: t.shareText(seatId, score), url });
+        return;
+      } catch (e) {
+        if ((e as Error).name === 'AbortError') return; // closed the sheet
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setDone('copied');
+    } catch {
+      setDone('failed');
+    }
+  };
+
+  return (
+    <>
+      <button type="button" className="ticket__share" aria-label={t.shareLabel(seatId)} onClick={share}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          {done === 'copied' ? (
+            <path d="M3 8.5l3 3 7-7" />
+          ) : (
+            <path d="M9.5 2.5h4v4M13.5 2.5L7 9M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3" />
+          )}
+        </svg>
+        <span aria-hidden="true">{done === 'copied' ? t.copied : done === 'failed' ? t.copyFailed : t.share}</span>
+      </button>
+      <span className="visually-hidden" role="status">
+        {done === 'copied' ? t.copied : done === 'failed' ? t.copyFailed : ''}
+      </span>
+    </>
+  );
+}
+
+/**
  * The selected seat as a printed ticket: always on show above the panel tabs. A new seat prints
  * a new ticket (the key remounts it, which replays the print animation).
  */
 export function SeatTicket() {
+  const copy = useCopy();
   const { seat, q } = useQuality();
   const layout = useCinemaStore((s) => s.layout);
   const cfg = useCinemaStore((s) => s.cfg);
@@ -69,12 +124,14 @@ export function SeatTicket() {
         </span>
         <Barcode text={seat.id} />
       </div>
+      <ShareButton seatId={seat.id} score={q.score} />
     </section>
   );
 }
 
 /** "View" tab: why the seat scores what it does, part by part. */
 export function SeatInfoPanel() {
+  const copy = useCopy();
   const { seat, q } = useQuality();
   const g = q.geometry;
   const layout = useCinemaStore((s) => s.layout);
@@ -93,7 +150,7 @@ export function SeatInfoPanel() {
         {copy.quality.title}
       </h2>
       <p className="info__verdict" aria-live="polite">
-        {why(q)}
+        {why(copy, q)}
       </p>
 
       <ul className="bars" aria-label={copy.quality.title}>

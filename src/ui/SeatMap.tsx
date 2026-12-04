@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { copy } from '../copy/en';
+import { useCopy } from '../copy';
 import type { Seat } from '../domain/layout';
 import { gridMoveForKey, moveInGrid, seatRows } from '../domain/seatGrid';
 import { viewQuality } from '../domain/viewQuality';
@@ -19,6 +19,7 @@ type SeatState = 'selected' | 'group' | 'taken' | 'pwd' | 'free';
  * 3D moves the grid's focus point there.
  */
 export function SeatMap() {
+  const copy = useCopy();
   const layout = useCinemaStore((s) => s.layout);
   const cfg = useCinemaStore((s) => s.cfg);
   const myHeight = useCinemaStore((s) => s.myHeightCm);
@@ -222,6 +223,7 @@ const PICKER: (HeatLayer | null)[] = [null, ...HEAT_LAYERS];
 
 /** Status colours, or one of the heat layers. Turning a layer on also shows the whole room in 3D. */
 function HeatPicker() {
+  const copy = useCopy();
   const heat = useCinemaStore((s) => s.heat);
   const setHeat = useCinemaStore((s) => s.setHeat);
   return (
@@ -241,6 +243,7 @@ function HeatPicker() {
 }
 
 function HeatLegend({ layer, tallCm, party }: { layer: HeatLayer; tallCm: number; party: number }) {
+  const copy = useCopy();
   const [worst, best] = copy.heat.ends[layer];
   const explain = layer === 'tall' ? copy.heat.explain.tall(tallCm) : copy.heat.explain[layer];
   return (

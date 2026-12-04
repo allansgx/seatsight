@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { copy } from '../copy/en';
+import { useCopy } from '../copy';
 import { colors, fontFaces, fonts } from '../design/tokens';
 import { floorYAt } from '../domain/layout';
 import { useCinemaStore } from '../store/useCinemaStore';
@@ -70,6 +70,7 @@ function wallPlacement(x: number, z: number, halfW: number, depth: number) {
 
 /** Exit doors with lit signs; a restroom at the same door adds "WC" to the sign. */
 export function Exits() {
+  const copy = useCopy();
   const cfg = useCinemaStore((s) => s.cfg);
   const layout = useCinemaStore((s) => s.layout);
   const invalidate = useThree((s) => s.invalidate);
@@ -88,7 +89,7 @@ export function Exits() {
       list.push({ id: r.id, ...wallPlacement(r.x, r.z, halfW, cfg.room.depth), y: floorYAt(layout, r.z), label: copy.signs.wc });
     }
     return list;
-  }, [cfg, layout]);
+  }, [cfg, layout, copy]);
 
   const signs = useMemo(() => {
     const map = new Map<string, THREE.MeshBasicMaterial>();

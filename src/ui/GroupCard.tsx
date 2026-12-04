@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { copy } from '../copy/en';
+import { useCopy, type Copy } from '../copy';
 import { MAX_PARTY, rateGroup, suggestGroups, type GroupPlan } from '../domain/groups';
 import type { RoomLayout } from '../domain/layout';
 import { seatMaps } from '../store/seatMaps';
@@ -8,11 +8,12 @@ import { Pills } from './Pills';
 
 const SIZES = Array.from({ length: MAX_PARTY }, (_, i) => i + 1);
 
-const seatRange = (layout: RoomLayout, seats: number[]) =>
+const seatRange = (copy: Copy, layout: RoomLayout, seats: number[]) =>
   copy.group.range(layout.seats[seats[0]].id, layout.seats[seats[seats.length - 1]].id);
 
 /** One line of facts about a block of seats: view, people standing up, subtitle risk. */
-const facts = (p: GroupPlan) => [copy.group.standUp(p.standUp), copy.group.subtitles(p.subtitles)].join(' · ');
+const facts = (copy: Copy, p: GroupPlan) =>
+  [copy.group.standUp(p.standUp), copy.group.subtitles(p.subtitles)].join(' · ');
 const sameSeats = (a: number[], b: number[]) => a.length === b.length && a.every((v, i) => v === b[i]);
 
 /**
@@ -20,6 +21,7 @@ const sameSeats = (a: number[], b: number[]) => a.length === b.length && a.every
  * lets you switch which of your group's seats you're looking from.
  */
 export function GroupCard() {
+  const copy = useCopy();
   const layout = useCinemaStore((s) => s.layout);
   const cfg = useCinemaStore((s) => s.cfg);
   const myHeightCm = useCinemaStore((s) => s.myHeightCm);
@@ -67,10 +69,10 @@ export function GroupCard() {
             <div className="group__you">
               <div className="group__you-head">
                 <span className="group__you-label">{copy.group.yours}</span>
-                <strong>{seatRange(layout, current.seats)}</strong>
+                <strong>{seatRange(copy, layout, current.seats)}</strong>
                 <span className="group__score">{copy.group.view(current.view)}</span>
               </div>
-              <p className="group__facts">{facts(current)}</p>
+              <p className="group__facts">{facts(copy, current)}</p>
               <div className="group__seats" role="group" aria-label={copy.group.youHint}>
                 <span className="group__you-label">{copy.group.you}</span>
                 {group.map((i) => (
@@ -96,8 +98,8 @@ export function GroupCard() {
               <ol className="offers" onMouseLeave={() => setPreview(null)}>
                 {plans.map((p, k) => {
                   const mine = sameSeats(p.seats, group);
-                  const range = seatRange(layout, p.seats);
-                  const details = `${copy.group.view(p.view)}, ${copy.group.worst(p.worstView)}, ${facts(p)}`;
+                  const range = seatRange(copy, layout, p.seats);
+                  const details = `${copy.group.view(p.view)}, ${copy.group.worst(p.worstView)}, ${facts(copy, p)}`;
                   return (
                     <li key={p.seats.join()}>
                       <button
@@ -122,7 +124,7 @@ export function GroupCard() {
                               <span className="group__score">{copy.group.view(p.view)}</span>
                             )}
                           </span>
-                          <span className="group__facts">{facts(p)}</span>
+                          <span className="group__facts">{facts(copy, p)}</span>
                         </span>
                       </button>
                     </li>

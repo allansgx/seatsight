@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
-import { copy } from '../copy/en';
+import { useCopy } from '../copy';
 import { logistics } from '../domain/logistics';
 import { useCinemaStore } from '../store/useCinemaStore';
 
 /** Who has to stand up, how far the exit and restrooms are, and the lit way out. */
 export function LogisticsCard() {
+  const copy = useCopy();
   const layout = useCinemaStore((s) => s.layout);
   const cfg = useCinemaStore((s) => s.cfg);
   const occupied = useCinemaStore((s) => s.occupied);

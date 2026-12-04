@@ -5,7 +5,9 @@ import { arrivalRanks, occupiedSet } from '../domain/occupancy';
 import { body } from '../design/tokens';
 import type { HeatLayer } from '../domain/heatmap';
 import { MAX_PARTY, groupAnchor, groupAround, suggestGroups } from '../domain/groups';
+import { resolveShared } from '../domain/share';
 import { seatMaps } from './seatMaps';
+import { loadUrl } from './urlState';
 
 export type CameraMode = 'seat' | 'me' | 'room';
 /** off · on · the user refused permission · no sensor data arrived. */
@@ -78,28 +80,38 @@ function seated(s: CinemaState, group: number[], you: number): Partial<CinemaSta
 
 const layout = buildLayout(room4);
 const ranks = arrivalRanks(layout.seats, room4.occupancy.seed);
-const level = room4.occupancy.initial;
-const selected = initialSeat(layout, ranks, level);
+/** The seat a link without `seat` stands for. Fixed, so it doesn't move with the occupancy. */
+export const defaultSeat = initialSeat(layout, ranks, room4.occupancy.initial);
+
+// A shared link opens the cinema as it was shared (see urlState.ts).
+const url = loadUrl();
+const level = Math.min(100, Math.max(0, url.crowd)) / 100;
+const shared = resolveShared(layout, url.seat ?? layout.seats[defaultSeat].id, url.group) ?? {
+  selected: defaultSeat,
+  group: [defaultSeat],
+};
+const selected = shared.selected;
+const clampHeight = (cm: number) => Math.round(Math.min(body.maxHeightCm, Math.max(body.minHeightCm, cm)));
 
 export const useCinemaStore = create<CinemaState>((set, get) => ({
   cfg: room4,
   layout,
   ranks,
   occupancy: level,
-  occupied: occupiedSet(ranks, level, selected),
+  occupied: occupiedSet(ranks, level, shared.group),
   selected,
   hovered: null,
-  mode: 'seat',
+  mode: url.view,
   recenterTick: 0,
   tall: { enabled: false, heightCm: 195 },
   showExit: false,
-  myHeightCm: body.refHeightCm,
+  myHeightCm: clampHeight(url.height),
   sound: 'off',
   checking: null,
   gyro: 'off',
   heat: null,
-  party: 1,
-  group: [selected],
+  party: shared.group.length,
+  group: shared.group,
   groupMiss: null,
   preview: null,
 
@@ -108,7 +120,7 @@ export const useCinemaStore = create<CinemaState>((set, get) => ({
   setHeat: (heat) => set((s) => (heat && s.mode === 'seat' ? { heat, mode: 'room' } : { heat })),
   setSound: (sound) => set(sound === 'off' ? { sound, checking: null } : { sound }),
   setChecking: (checking) => set({ checking }),
-  setMyHeight: (cm) => set({ myHeightCm: Math.round(Math.min(body.maxHeightCm, Math.max(body.minHeightCm, cm))) }),
+  setMyHeight: (cm) => set({ myHeightCm: clampHeight(cm) }),
 
   // The route is easiest to follow from above, so turning it on leaves the first-person view.
   setShowExit: (on) => set((s) => (on && s.mode === 'seat' ? { showExit: on, mode: 'room' } : { showExit: on })),

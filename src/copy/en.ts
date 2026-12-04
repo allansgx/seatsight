@@ -1,5 +1,17 @@
-/** All interface copy lives here so it can be translated in one place. */
+/**
+ * All interface copy, in English. Every language (see pt.ts) fills this same shape; components
+ * read the current one with useCopy() from './index'.
+ */
 export const copy = {
+  /** The page's <title> and description, set when the language changes. */
+  meta: {
+    title: 'Seatsight · Preview your cinema seat in 3D',
+    description: 'Pick a cinema seat and preview the real view from it, in 3D.',
+  },
+  lang: {
+    label: 'Language',
+    names: { en: 'English', pt: 'Português' },
+  },
   brand: 'Seatsight',
   tagline: 'Know your seat before the lights go down.',
   demoNotice: 'Demo · fictional session, room and occupancy data',
@@ -15,6 +27,12 @@ export const copy = {
     outOf: '/100',
     label: (id: string, score: number, verdict: string) =>
       `Your ticket: seat ${id}, view score ${score} out of 100, ${verdict.toLowerCase()}`,
+    share: 'Share',
+    shareLabel: (id: string) => `Share a link to seat ${id}`,
+    copied: 'Copied',
+    copyFailed: 'Copy failed',
+    /** Sent along with the link by the phone's share sheet. */
+    shareText: (id: string, score: number) => `Seat ${id} scores ${score}/100 for the view. See it in 3D:`,
   },
 
   panel: {

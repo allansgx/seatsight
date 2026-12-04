@@ -1,5 +1,5 @@
 import { useRef, type KeyboardEvent } from 'react';
-import { copy } from '../copy/en';
+import { useCopy } from '../copy';
 import { PANEL_TABS, useUiStore, type PanelTab } from '../store/useUiStore';
 import { SeatMap } from './SeatMap';
 import { SeatInfoPanel, SeatTicket } from './SeatInfoPanel';
@@ -41,6 +41,7 @@ function TabContent({ tab }: { tab: PanelTab }) {
  * long scroll. In full screen it becomes a drawer over the scene.
  */
 export function SidePanel() {
+  const copy = useCopy();
   const tab = useUiStore((s) => s.tab);
   const setTab = useUiStore((s) => s.setTab);
   const drawer = useUiStore((s) => s.drawer);

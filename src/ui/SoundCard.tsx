@@ -1,14 +1,12 @@
 import { useEffect, useMemo } from 'react';
-import { copy } from '../copy/en';
+import { useCopy } from '../copy';
 import { audioSupported, getAudio, peekAudio } from '../audio/engine';
 import { soundBalance } from '../domain/sound';
 import { useCinemaStore } from '../store/useCinemaStore';
 
-const t = copy.sound;
-const nameOf = (id: string) => t.speakerNames[id] ?? id;
-
 /** Top-down plan of the room: speakers, seats and lines whose weight is how loud each speaker reaches you. */
 function SpeakerPlan() {
+  const t = useCopy().sound;
   const cfg = useCinemaStore((s) => s.cfg);
   const layout = useCinemaStore((s) => s.layout);
   const seat = layout.seats[useCinemaStore((s) => s.selected)];
@@ -59,6 +57,8 @@ function SpeakerPlan() {
 }
 
 export function SoundCard() {
+  const t = useCopy().sound;
+  const nameOf = (id: string) => t.speakerNames[id] ?? id;
   const cfg = useCinemaStore((s) => s.cfg);
   const seat = useCinemaStore((s) => s.layout.seats[s.selected]);
   const sound = useCinemaStore((s) => s.sound);

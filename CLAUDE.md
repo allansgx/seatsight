@@ -6,8 +6,9 @@
 - `src/config/`: room JSON + zod schema. Geometry is always derived from config; never hard-code seat positions.
 - `src/domain/`: **pure functions only** (no React, no Three). Every calculation (layout, view quality, occlusion, logistics, occupancy) lives here and has Vitest tests in `__tests__/`.
 - `src/store/`: Zustand, the single source of truth shared by the 3D scene and the 2D UI.
+- `src/store/urlState.ts`: what a link carries (seat, group, crowd, height, view, lang) as nuqs parsers. The store reads the address once at start-up; `useUrlSync` then only writes it (replace, throttled). Defaults stay out of the address.
 - `src/three/`: R3F components. Seats/people use InstancedMesh; colours via `setColorAt`.
-- `src/ui/`: 2D interface. All copy comes from `src/copy/en.ts`.
+- `src/ui/`: 2D interface. All copy comes from `src/copy/`: `en.ts` defines the shape, `pt.ts` (Brazilian Portuguese) must fill the same keys (the `Copy` type enforces it). Components read it with `useCopy()`; never import `en.ts` directly. Any new text goes in both files.
 - `src/design/tokens.ts`: every colour, font, radius and timing. CSS reads them as variables.
 - `src/design/styles/`: one CSS file per part of the page; `global.css` only `@import`s them. The import order is the cascade order: put new rules in the file of their part, and phone/tablet overrides in `responsive.css`, which stays last.
 

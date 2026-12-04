@@ -1,5 +1,5 @@
 import { Component, Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
-import { copy } from '../copy/en';
+import { currentCopy, useCopy } from '../copy';
 import { useCinemaStore, type CameraMode } from '../store/useCinemaStore';
 import { useMediaQuery } from '../hooks/useReducedMotion';
 import { motionSupported, requestMotion } from '../input/motion';
@@ -15,7 +15,7 @@ class WebGLBoundary extends Component<{ children: ReactNode }, { failed: boolean
     return { failed: true };
   }
   render() {
-    return this.state.failed ? <div className="scene__fallback">{copy.webglError}</div> : this.props.children;
+    return this.state.failed ? <div className="scene__fallback">{currentCopy().webglError}</div> : this.props.children;
   }
 }
 
@@ -23,6 +23,7 @@ const MODES: CameraMode[] = ['seat', 'me', 'room'];
 
 /** Phone-only switch: look around the seated view by moving the device. */
 function MotionButton() {
+  const copy = useCopy();
   const gyro = useCinemaStore((s) => s.gyro);
   const setGyro = useCinemaStore((s) => s.setGyro);
   const recenter = useCinemaStore((s) => s.recenter);
@@ -56,6 +57,7 @@ function MotionButton() {
 
 /** Full screen only: slides the seat panel in over the scene. */
 function DrawerButton() {
+  const copy = useCopy();
   const open = useUiStore((s) => s.drawer);
   const setDrawer = useUiStore((s) => s.setDrawer);
   const label = open ? copy.panel.close : copy.panel.open;
@@ -77,6 +79,7 @@ function DrawerButton() {
 }
 
 function FullscreenButton({ full, keys, onClick }: { full: boolean; keys: boolean; onClick: () => void }) {
+  const copy = useCopy();
   const label = full ? copy.fullscreen.exit : copy.fullscreen.enter;
   // With a keyboard, the tooltip also names the F11 shortcut.
   const title = !full && keys ? copy.fullscreen.enterKey : label;
@@ -108,6 +111,7 @@ function FullscreenButton({ full, keys, onClick }: { full: boolean; keys: boolea
 }
 
 export function SceneCard() {
+  const copy = useCopy();
   const mode = useCinemaStore((s) => s.mode);
   const setMode = useCinemaStore((s) => s.setMode);
   const seatId = useCinemaStore((s) => s.layout.seats[s.selected].id);
