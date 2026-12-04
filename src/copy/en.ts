@@ -44,6 +44,8 @@ export const copy = {
 
   fullscreen: {
     enter: 'Full screen',
+    /** Tooltip on a desktop, where F11 does the same. */
+    enterKey: 'Full screen (F11)',
     exit: 'Exit full screen (Esc)',
     rotate: 'Turn your phone sideways for a wider view.',
     hideBars: 'Safari bars in the way? Tap ≡ next to the address, then Hide Toolbar.',
@@ -257,6 +259,7 @@ export const copy = {
   tips: [
     'Drag to look around (or use the arrow keys).',
     'Mouse wheel: zoom into the screen while seated.',
+    'F11: the cinema in full screen (Esc to leave).',
     'Pick a seat on the map or click one in the room.',
     'Keyboard: Tab into the seat map, then arrows and Enter.',
     'On a phone, tap Motion in "From seat" and move it to look around.',
