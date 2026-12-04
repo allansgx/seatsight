@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { copy } from '../copy/en';
+import { useCopy } from '../copy';
 import { PERSON, personBlockers } from '../domain/body';
 import { personLook } from '../domain/occupancy';
 import { body } from '../design/tokens';
@@ -61,6 +61,7 @@ function ScreenPreview({ occ }: { occ: Occlusion }) {
 }
 
 export function TallPersonCard() {
+  const copy = useCopy();
   const tall = useCinemaStore((s) => s.tall);
   const setTall = useCinemaStore((s) => s.setTall);
   const myHeight = useCinemaStore((s) => s.myHeightCm);

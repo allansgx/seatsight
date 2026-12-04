@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { copy } from '../copy/en';
+import { useCopy } from '../copy';
 import { colors } from '../design/tokens';
 import { useCinemaStore } from '../store/useCinemaStore';
 import { useReducedMotion } from '../hooks/useReducedMotion';
@@ -8,6 +8,7 @@ import { createLeaderDigit, createScreenMaterial, createTitleText } from './scre
 import { intro } from './Intro';
 
 export function Screen() {
+  const copy = useCopy();
   const cfg = useCinemaStore((s) => s.cfg);
   const seatId = useCinemaStore((s) => s.layout.seats[s.selected].id);
   const invalidate = useThree((s) => s.invalidate);
@@ -31,7 +32,7 @@ export function Screen() {
   );
 
   // The film's title names the seat you're looking from.
-  useEffect(() => title.setText(copy.screenTitle(seatId)), [title, seatId]);
+  useEffect(() => title.setText(copy.screenTitle(seatId)), [title, seatId, copy]);
 
   useFrame(({ clock }) => {
     const u = material.uniforms;

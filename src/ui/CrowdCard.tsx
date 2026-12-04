@@ -1,8 +1,9 @@
-import { copy } from '../copy/en';
+import { useCopy } from '../copy';
 import { useCinemaStore } from '../store/useCinemaStore';
 
 /** Occupancy slider: fills or empties the room (people arrive in a wave in the 3D scene). */
 export function CrowdCard() {
+  const copy = useCopy();
   const occupancy = useCinemaStore((s) => s.occupancy);
   const taken = useCinemaStore((s) => s.occupied.size);
   const total = useCinemaStore((s) => s.layout.seats.length);

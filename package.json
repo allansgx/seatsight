@@ -17,6 +17,7 @@
     "@fontsource/instrument-serif": "^5.3.0",
     "@react-three/fiber": "^9.8.2",
     "gsap": "^3.15.1",
+    "nuqs": "^2.10.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0",

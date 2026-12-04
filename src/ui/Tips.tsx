@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { copy } from '../copy/en';
+import { useCopy } from '../copy';
 
 /** "?" button in the scene: the how-to tips, in a small popover instead of a card of their own. */
 export function TipsButton() {
+  const copy = useCopy();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 

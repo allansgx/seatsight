@@ -73,6 +73,40 @@
   border-radius: 999px;
 }
 
+/* EN · PT: a small pill like the other pickers, in the mono face of the session label. */
+.lang {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.lang__btn {
+  border: 0;
+  background: none;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.lang__btn:hover:not([aria-pressed='true']) {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.lang__btn[aria-pressed='true'] {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+
 /* Film strip: the brand's divider, a band of sprocket holes under the header. */
 .filmstrip {
   height: 18px;

@@ -21,6 +21,8 @@
 
 The seat you pick is printed as a **ticket** at the top of the panel: seat code, row, aisle, view score and a one-line verdict. Below it, four tabs hold the rest, so nothing needs a long scroll: **Pick** (seat map, group size, occupancy), **View** (score breakdown, height check), **Exit** and **Sound**.
 
+**Share** on the ticket sends the cinema exactly as you see it. The address keeps your seat, your group, the occupancy, your height and the camera view (`?seat=E6&group=E5,E6,E7&crowd=60`), so the link opens the same room for whoever gets it. A phone opens its share sheet and a desktop copies the link. The interface comes in **English and Brazilian Portuguese**: the browser's language picks one, and the EN · PT switch in the header changes it on the spot, along with the film title and the exit signs in 3D.
+
 Each seat also gets:
 
 - **A heat map:** colour every seat, on the map and in 3D, by its view score, by how much of the subtitles a tall person in front would hide, or by how good the sound is there. The best free seats stand out at a glance.
@@ -74,17 +76,18 @@ All of this lives in [`src/domain/`](src/domain) as pure functions with Vitest t
 
 ## Tech
 
-Vite · React 19 · TypeScript · React Three Fiber / three.js · Zustand · GSAP · Web Audio API · zod · Vitest
+Vite · React 19 · TypeScript · React Three Fiber / three.js · Zustand · nuqs · GSAP · Web Audio API · zod · Vitest
 
 ```
 src/
   config/   room JSON + zod schema
   domain/   pure maths: layout, view score, occlusion, logistics, sound, occupancy, input
-  store/    Zustand: the single source of truth for the 3D scene and the 2D interface
+  store/    Zustand: the single source of truth for the 3D scene and the 2D interface;
+            nuqs keeps the address bar in step with it, for links
   three/    R3F scene: room, seats, crowd, camera rig, exits, speakers
   audio/    Web Audio engine (generated soundtrack, HRTF panners, speaker check)
   ui/       cards, seat map, overlays
-  copy/     all interface text
+  copy/     all interface text, in English (en.ts) and Portuguese (pt.ts)
   design/   design tokens (colours, type, timing) and CSS
 ```
 

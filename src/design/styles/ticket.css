@@ -44,6 +44,60 @@
   min-width: 0;
 }
 
+/* Share: beside the seat number, where the big italic id leaves the paper empty. */
+.ticket {
+  position: relative;
+  container-type: inline-size;
+}
+
+.ticket__share {
+  position: absolute;
+  top: 38px;
+  right: calc(var(--stub) + 14px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px 6px 9px;
+  border: 1px solid rgba(42, 10, 19, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+.ticket__share:hover {
+  color: var(--ink);
+  border-color: rgba(42, 10, 19, 0.45);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.ticket__share svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A narrow ticket keeps just the icon, so a three-character seat id never runs into it. */
+@container (max-width: 330px) {
+  .ticket__share span {
+    display: none;
+  }
+
+  .ticket__share {
+    padding: 7px;
+  }
+}
+
 .ticket__kicker,
 .ticket__meta,
 .ticket__score-label {
