@@ -21,6 +21,11 @@ export const copy = {
     unavailable: 'No motion sensor found. Drag to look around instead.',
   },
 
+  fullscreen: {
+    enter: 'Full screen',
+    exit: 'Exit full screen (Esc)',
+  },
+
   overlay: {
     seat: (id: string) => `You're in seat ${id}`,
     seatHint: 'Drag to look around · scroll to zoom',

@@ -3,6 +3,7 @@ import { copy } from '../copy/en';
 import { useCinemaStore, type CameraMode } from '../store/useCinemaStore';
 import { useMediaQuery } from '../hooks/useReducedMotion';
 import { motionSupported, requestMotion } from '../input/motion';
+import { useFullscreen } from '../hooks/useFullscreen';
 
 const CinemaCanvas = lazy(() => import('../three/CinemaCanvas').then((m) => ({ default: m.CinemaCanvas })));
 
@@ -51,6 +52,28 @@ function MotionButton() {
   );
 }
 
+function FullscreenButton({ full, onClick }: { full: boolean; onClick: () => void }) {
+  const label = full ? copy.fullscreen.exit : copy.fullscreen.enter;
+  return (
+    <button type="button" className="icon-btn" aria-label={label} title={label} onClick={onClick}>
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path
+          d={
+            full
+              ? 'M7.5 3v4.5H3M12.5 3v4.5H17M7.5 17v-4.5H3M12.5 17v-4.5H17'
+              : 'M3 7.5V3h4.5M17 7.5V3h-4.5M3 12.5V17h4.5M17 12.5V17h-4.5'
+          }
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </button>
+  );
+}
+
 export function SceneCard() {
   const mode = useCinemaStore((s) => s.mode);
   const setMode = useCinemaStore((s) => s.setMode);
@@ -68,9 +91,10 @@ export function SceneCard() {
   const party = useCinemaStore((s) => s.party);
   if (missId) hint = copy.group.miss(missId, party);
   const warn = missId !== null || gyro === 'denied' || gyro === 'unavailable';
+  const { full, toggle } = useFullscreen();
 
   return (
-    <section className="scene card" data-scene tabIndex={0} aria-label={`${title}. ${hint}`}>
+    <section className={`scene card${full ? ' is-full' : ''}`} data-scene tabIndex={0} aria-label={`${title}. ${hint}`}>
       <WebGLBoundary>
         <Suspense fallback={<div className="scene__fallback">{copy.loading}</div>}>
           <CinemaCanvas />
@@ -84,7 +108,10 @@ export function SceneCard() {
         <p className={`scene__hint${warn ? ' scene__hint--warn' : ''}`}>{hint}</p>
       </div>
 
-      {showMotion && <MotionButton />}
+      <div className="scene__tools">
+        {showMotion && <MotionButton />}
+        <FullscreenButton full={full} onClick={toggle} />
+      </div>
 
       <div className="mode-switch" role="radiogroup" aria-label={copy.modeGroupLabel}>
         {MODES.map((m) => (

@@ -192,11 +192,35 @@ button {
   color: var(--text-muted);
 }
 
+/* Full screen: the scene covers the window; the page behind stops scrolling. */
+.scene.is-full {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  animation: fade-in var(--t-base) ease-out;
+}
+
+.has-full-scene,
+.has-full-scene body {
+  overflow: hidden;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .scene__overlay {
   position: absolute;
   top: 18px;
   left: 22px;
-  right: 22px;
+  right: 72px;
   pointer-events: none;
   text-shadow: 0 1px 12px rgba(20, 4, 10, 0.65);
 }
@@ -220,7 +244,41 @@ button {
 }
 
 .scene__overlay--tool {
-  right: 118px;
+  right: 166px;
+}
+
+/* Top-right scene buttons: motion (phones) and full screen */
+.scene__tools {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(22, 8, 13, 0.82);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: background var(--t-fast) ease, color var(--t-fast) ease;
+}
+
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.icon-btn:hover {
+  color: #fff;
+  background: rgba(46, 18, 28, 0.9);
 }
 
 .scene__hint--warn {
@@ -230,10 +288,6 @@ button {
 
 /* Phone motion switch */
 .motion-btn {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: 7px;
