@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { fontFaces, fonts } from '../design/tokens';
+import { filmAt, type FilmPalette } from '../domain/film';
 
 type CanvasText = { texture: THREE.CanvasTexture; setText: (text: string) => void; dispose: () => void };
 
@@ -81,16 +82,20 @@ const vertex = /* glsl */ `
   }
 `;
 
-// "Now showing" placeholder film: night sky gradient, twinkling stars, a soft bright glow,
-// three layers of mountain silhouettes in slow parallax and a title that names your seat.
-// Before it, a film-leader countdown: sepia frame, rings, crosshair, a sweeping hand and a digit.
+// "Now showing" placeholder film: a sky gradient, twinkling stars, a soft glow and a sun, three
+// layers of mountain silhouettes in slow parallax, and for a moment a title that names your seat.
+// Its colours are the time of day (domain/film), set every frame. Before it, a film-leader
+// countdown: sepia frame, rings, crosshair, a sweeping hand and a digit.
 const fragment = /* glsl */ `
   uniform float uTime;
   uniform float uAspect;
   uniform sampler2D uTitle;
+  uniform float uTitleAlpha;
   uniform sampler2D uDigit;
   uniform float uLeader;
   uniform float uSweep;
+  uniform vec3 uHorizon, uMid, uTop, uGlow, uFar, uFarHaze, uNear, uNearHaze, uFront;
+  uniform float uGlowStrength, uSun, uStars;
   varying vec2 vUv;
 
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -118,16 +123,19 @@ const fragment = /* glsl */ `
     float y = uv.y;
 
     // Sky
-    vec3 horizon = vec3(0.55, 0.78, 0.96);
-    vec3 mid = vec3(0.13, 0.33, 0.6);
-    vec3 top = vec3(0.03, 0.06, 0.16);
-    vec3 col = mix(horizon, mid, smoothstep(0.22, 0.58, y));
-    col = mix(col, top, smoothstep(0.58, 1.0, y));
+    vec3 col = mix(uHorizon, uMid, smoothstep(0.22, 0.58, y));
+    col = mix(col, uTop, smoothstep(0.58, 1.0, y));
 
     // Glow behind the hills
     vec2 gp = (uv - vec2(0.55, 0.36)) * vec2(uAspect, 1.0);
     float glow = exp(-dot(gp, gp) * 3.2);
-    col += vec3(0.7, 0.86, 1.0) * glow * 0.55;
+    col += uGlow * glow * uGlowStrength;
+
+    // Sun, low over the far ridge (the hills drawn next cover its lower half)
+    float sd = length((uv - vec2(0.55, 0.43)) * vec2(uAspect, 1.0));
+    float sw = fwidth(sd);
+    col = mix(col, mix(uGlow, vec3(1.0, 0.97, 0.88), 0.6), uSun * (1.0 - smoothstep(0.085 - sw, 0.085 + sw, sd)));
+    col += uGlow * uSun * exp(-sd * sd * 60.0) * 0.35;
 
     // Stars
     vec2 sp = vec2(x, y) * 46.0;
@@ -138,7 +146,7 @@ const fragment = /* glsl */ `
       float d = length(fract(sp) - 0.5 - off * 0.6);
       float tw = 0.55 + 0.45 * sin(uTime * (1.2 + r * 3.0) + r * 60.0);
       float size = 0.05 + 0.05 * hash(cell + 1.7);
-      col += vec3(1.0) * smoothstep(size, size * 0.2, d) * tw * smoothstep(0.42, 0.75, y);
+      col += vec3(1.0) * smoothstep(size, size * 0.2, d) * tw * smoothstep(0.42, 0.75, y) * uStars;
     }
 
     // Mountains, back to front, slow parallax
@@ -147,17 +155,17 @@ const fragment = /* glsl */ `
     float m2 = 0.33 + 0.09 * ridge(x * 0.7 + t * 0.022, 4.1);
     float m3 = 0.19 + 0.08 * ridge(x * 0.9 + t * 0.036, 7.7);
     // Each layer gets a touch of haze at its crest for depth.
-    col = mix(col, mix(vec3(0.3, 0.4, 0.56), vec3(0.42, 0.55, 0.72), smoothstep(m1 - 0.08, m1, y)), below(y, m1));
-    col = mix(col, mix(vec3(0.13, 0.16, 0.25), vec3(0.22, 0.27, 0.38), smoothstep(m2 - 0.07, m2, y)), below(y, m2));
-    col = mix(col, vec3(0.045, 0.045, 0.075), below(y, m3));
+    col = mix(col, mix(uFar, uFarHaze, smoothstep(m1 - 0.08, m1, y)), below(y, m1));
+    col = mix(col, mix(uNear, uNearHaze, smoothstep(m2 - 0.07, m2, y)), below(y, m2));
+    col = mix(col, uFront, below(y, m3));
 
     // Title band
     float bandBottom = 0.6;
     float bandHeight = uAspect / 8.0; // canvas is 8:1, full screen width
     vec2 tuv = vec2(uv.x, (y - bandBottom) / bandHeight);
-    if (tuv.y > 0.0 && tuv.y < 1.0) {
+    if (uTitleAlpha > 0.0 && tuv.y > 0.0 && tuv.y < 1.0) {
       vec4 title = texture2D(uTitle, tuv);
-      col = mix(col, title.rgb, title.a);
+      col = mix(col, title.rgb, title.a * uTitleAlpha);
     }
     return col;
   }
@@ -203,21 +211,33 @@ const fragment = /* glsl */ `
   }
 `;
 
+const PALETTE_COLORS = ['horizon', 'mid', 'top', 'glow', 'far', 'farHaze', 'near', 'nearHaze', 'front'] as const;
+const PALETTE_NUMBERS = ['glowStrength', 'sun', 'stars'] as const;
+const uniformName = (k: string) => `u${k[0].toUpperCase()}${k.slice(1)}`;
+
 export function createScreenMaterial(aspect: number, title: THREE.Texture, digit: THREE.Texture): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    uniforms: {
-      uTime: { value: 0 },
-      uAspect: { value: aspect },
-      uTitle: { value: title },
-      uDigit: { value: digit },
-      uLeader: { value: 1 },
-      uSweep: { value: 0 },
-    },
-    vertexShader: vertex,
-    fragmentShader: fragment,
-    toneMapped: false,
-  });
+  const uniforms: Record<string, THREE.IUniform> = {
+    uTime: { value: 0 },
+    uAspect: { value: aspect },
+    uTitle: { value: title },
+    uTitleAlpha: { value: 0 },
+    uDigit: { value: digit },
+    uLeader: { value: 1 },
+    uSweep: { value: 0 },
+  };
+  for (const k of PALETTE_COLORS) uniforms[uniformName(k)] = { value: new THREE.Vector3() };
+  for (const k of PALETTE_NUMBERS) uniforms[uniformName(k)] = { value: 0 };
+  const material = new THREE.ShaderMaterial({ uniforms, vertexShader: vertex, fragmentShader: fragment, toneMapped: false });
+  setFilmPalette(material, filmAt(0));
+  return material;
 }
 
-/** Average colour of the picture, used for the light the screen casts into the room. */
-export const SCREEN_LIGHT_COLOR = '#9ab8e6';
+/** Seconds into the film. With reduced motion it freezes on a still night frame. */
+export const filmTime = (elapsed: number, reduced: boolean) => (reduced ? 6 : elapsed);
+
+/** Paints the film in `palette` (the shader works in sRGB, as the palette is authored). */
+export function setFilmPalette(material: THREE.ShaderMaterial, palette: FilmPalette) {
+  const u = material.uniforms;
+  for (const k of PALETTE_COLORS) (u[uniformName(k)].value as THREE.Vector3).fromArray(palette[k]);
+  for (const k of PALETTE_NUMBERS) u[uniformName(k)].value = palette[k];
+}

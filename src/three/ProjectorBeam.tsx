@@ -1,6 +1,10 @@
 import { useMemo } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useCinemaStore } from '../store/useCinemaStore';
+import { useReducedMotion } from '../hooks/useReducedMotion';
+import { filmAt, screenLight, towardsWhite } from '../domain/film';
+import { filmTime } from './screenMaterial';
 
 const vertex = /* glsl */ `
   varying float vAlong;
@@ -31,9 +35,10 @@ const fragment = /* glsl */ `
   }
 `;
 
-/** Translucent cone of light from the projection window to the screen. */
+/** Translucent cone of light from the projection window to the screen, in the film's colour. */
 export function ProjectorBeam() {
   const cfg = useCinemaStore((s) => s.cfg);
+  const reduced = useReducedMotion();
 
   const { geometry, material, position, quaternion } = useMemo(() => {
     const from = new THREE.Vector3(0, 6.9, cfg.room.depth - 0.05);
@@ -55,6 +60,12 @@ export function ProjectorBeam() {
     });
     return { geometry: g, material: m, position: mid, quaternion: q };
   }, [cfg]);
+
+  useFrame(({ clock }) => {
+    const { color } = screenLight(filmAt(filmTime(clock.getElapsedTime(), reduced)));
+    // Mostly white, like the lamp, with a tint of the picture it carries.
+    (material.uniforms.uColor.value as THREE.Color).setRGB(...towardsWhite(color, 0.55), THREE.SRGBColorSpace);
+  });
 
   return <mesh geometry={geometry} material={material} position={position} quaternion={quaternion} renderOrder={10} />;
 }

@@ -4,8 +4,13 @@ import { useCopy } from '../copy';
 import { colors } from '../design/tokens';
 import { useCinemaStore } from '../store/useCinemaStore';
 import { useReducedMotion } from '../hooks/useReducedMotion';
-import { createLeaderDigit, createScreenMaterial, createTitleText } from './screenMaterial';
+import * as THREE from 'three';
+import { filmAt } from '../domain/film';
+import { createLeaderDigit, createScreenMaterial, createTitleText, filmTime, setFilmPalette } from './screenMaterial';
 import { intro } from './Intro';
+
+/** The seat's title on the film: seconds to fade in, to stay up (from the start), to fade out. */
+const TITLE = { fadeIn: 0.8, hold: 4, fadeOut: 1.2 };
 
 export function Screen() {
   const copy = useCopy();
@@ -31,13 +36,24 @@ export function Screen() {
     [material, title, digit],
   );
 
-  // The film's title names the seat you're looking from.
-  useEffect(() => title.setText(copy.screenTitle(seatId)), [title, seatId, copy]);
+  // For a moment after you pick a seat (and after the opening countdown), the film's title names
+  // it, then the picture is left to the landscape. Frozen by reduced motion, the picture stays clean.
+  const titleFrom = useRef<number | null>(null);
+  useEffect(() => {
+    title.setText(copy.screenTitle(seatId));
+    titleFrom.current = null; // starts on the next frame once the countdown is over
+  }, [title, seatId, copy]);
 
   useFrame(({ clock }) => {
     const u = material.uniforms;
-    // With reduced motion the film freezes on a nice frame.
-    u.uTime.value = reduced ? 12 : clock.getElapsedTime();
+    const now = clock.getElapsedTime();
+    const t = filmTime(now, reduced);
+    u.uTime.value = t;
+    setFilmPalette(material, filmAt(t));
+    if (titleFrom.current === null && intro.leader === 0) titleFrom.current = now;
+    const since = titleFrom.current === null ? -1 : now - titleFrom.current;
+    u.uTitleAlpha.value =
+      reduced || since < 0 ? 0 : Math.min(1, since / TITLE.fadeIn) * (1 - THREE.MathUtils.clamp((since - TITLE.hold) / TITLE.fadeOut, 0, 1));
     u.uLeader.value = intro.leader;
     if (intro.leader > 0) {
       const n = Math.max(1, 3 - Math.floor(intro.leaderT)); // 3, 2, 1
