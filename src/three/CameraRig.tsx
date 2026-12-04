@@ -113,6 +113,8 @@ export function CameraRig() {
       const target = r.controls.target;
       // Orbit all the way round, but never out of the room: behind the screen wall or under the
       // tiers there is nothing to see. Next frame the controls read the corrected position.
+      // The controls also move the camera straight from their input events (wheel, drag), outside
+      // this loop, so update()'s answer is not enough: check where the camera is every frame.
       let changed = r.controls.update();
       if (mode === 'room') {
         // The room view rides the walls and never comes in among the seats. The controls zoom by
@@ -123,9 +125,10 @@ export function CameraRig() {
           r.ride = { dist: camera.position.distanceTo(target), dir: dir.clone() };
           changed = true;
         }
-        if (changed) {
-          const zoom = camera.position.distanceTo(target) / r.ride.dist;
-          const turned = r.ride.dir.angleTo(dir);
+        const zoom = camera.position.distanceTo(target) / r.ride.dist;
+        const turned = r.ride.dir.angleTo(dir);
+        if (changed || Math.abs(zoom - 1) > 1e-6 || turned > 1e-6) {
+          changed = true;
           const half = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * zoom);
           let fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * half), ROOM_FOV_MIN, ROOM_FOV);
           fov = ROOM_FOV - (ROOM_FOV - fov) * Math.exp(-ZOOM_LETS_GO * turned);
@@ -137,9 +140,11 @@ export function CameraRig() {
           r.ride.dist = camera.position.distanceTo(target);
           r.ride.dir.subVectors(camera.position, target).normalize();
         }
-      } else if (changed) {
+      } else {
         const p = keepInRoom(room, layout, target, camera.position);
-        camera.position.set(p.x, p.y, p.z);
+        const c = camera.position;
+        if (Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z) > 1e-5) changed = true;
+        if (changed) camera.position.set(p.x, p.y, p.z);
       }
       if (changed) {
         camera.lookAt(target);
