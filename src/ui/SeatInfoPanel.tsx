@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { copy } from '../copy/en';
 import { barcode } from '../domain/barcode';
-import { sightlineClearance } from '../domain/layout';
+import { clearanceVerdict, sightlineClearance } from '../domain/layout';
 import { logistics } from '../domain/logistics';
 import { viewQuality, type ViewQuality } from '../domain/viewQuality';
 import { useCinemaStore } from '../store/useCinemaStore';
@@ -122,7 +122,7 @@ export function SeatInfoPanel() {
         <div>
           <dt>
             {copy.info.clearance}
-            <span className="info__sub">{copy.info.clearanceHelp}</span>
+            <span className="info__sub">{copy.info.clearanceHelp[clearanceVerdict(clearance)]}</span>
           </dt>
           <dd>{clearance === null ? copy.info.clearanceFront : copy.info.cm(clearance)}</dd>
         </div>

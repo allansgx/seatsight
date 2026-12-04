@@ -140,8 +140,13 @@ export const copy = {
     meters: (m: number) => `${m.toFixed(1)} m`,
     degrees: (d: number) => `${Math.round(d)}°`,
     clearance: 'Clearance over the row ahead',
-    /** How auditorium designers judge it: heads reach ~10 cm above the eyes. */
-    clearanceHelp: 'Your sightline to the bottom of the screen, above their eyes. Designers aim for 12 cm or more.',
+    /** What the clearance means, by verdict (see clearanceVerdict). */
+    clearanceHelp: {
+      front: 'Nobody sits in front of you.',
+      clear: 'Heads in front stay below the picture, subtitles included.',
+      touching: 'The head in front can touch the bottom of the picture, where subtitles sit.',
+      covering: 'The head in front covers part of the subtitles.',
+    },
     clearanceFront: 'Front row',
     cm: (m: number) => `${Math.round(m * 100)} cm`,
   },

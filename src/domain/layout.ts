@@ -182,6 +182,19 @@ export function walkFloorYAt(layout: RoomLayout, x: number, z: number): number {
   return t.floorY + ((next.floorY - t.floorY) * j) / n;
 }
 
+export type ClearanceVerdict = 'front' | 'clear' | 'touching' | 'covering';
+
+/**
+ * What a sightline clearance means for the picture. Heads reach ~10 cm above the eyes:
+ * designers aim for 12 cm or more, and 6 cm is the usual floor for a lecture hall.
+ */
+export function clearanceVerdict(clearance: number | null): ClearanceVerdict {
+  if (clearance === null) return 'front';
+  if (clearance >= 0.12) return 'clear';
+  if (clearance >= 0.06) return 'touching';
+  return 'covering';
+}
+
 /**
  * Sightline clearance ("C-value"), the measure auditorium designers use: how far the line from
  * your eye to the bottom edge of the screen passes above the eye of the person in the row ahead

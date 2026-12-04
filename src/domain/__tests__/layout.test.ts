@@ -4,6 +4,7 @@ import {
   MAX_STEP_RISE,
   aisleAt,
   buildLayout,
+  clearanceVerdict,
   eyePosition,
   seatedEyeHeight,
   sightlineClearance,
@@ -124,6 +125,16 @@ describe('sightlineClearance', () => {
     // The screen's bottom edge sits above eye level, so the line still rises a little, but the
     // head ahead (10 cm above their eyes) cuts into the picture.
     expect(sightlineClearance(flat, bottom, flat.byId.get('H7')!)!).toBeLessThan(0.1);
+  });
+
+  it('turns the clearance into what it means for the picture', () => {
+    expect(clearanceVerdict(null)).toBe('front');
+    expect(clearanceVerdict(0.22)).toBe('clear');
+    expect(clearanceVerdict(0.12)).toBe('clear');
+    expect(clearanceVerdict(0.08)).toBe('touching');
+    expect(clearanceVerdict(0.03)).toBe('covering');
+    const flat = buildLayout({ ...room4, seating: { ...room4.seating, rake: 0 } });
+    expect(clearanceVerdict(sightlineClearance(flat, bottom, flat.byId.get('H7')!))).toBe('covering');
   });
 });
 
