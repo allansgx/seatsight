@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { useThree, type ThreeEvent } from '@react-three/fiber';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { colors } from '../design/tokens';
 import { useCinemaStore } from '../store/useCinemaStore';
 import { createSeatGeometry } from './geometry';
+import { crowdSync } from './crowdSync';
 
 const C = {
   free: new THREE.Color(colors.seat.free),
@@ -37,19 +38,33 @@ export function Seats() {
     mesh.computeBoundingSphere();
   }, [seats]);
 
-  useLayoutEffect(() => {
+  // Seat colours follow the person actually sitting down (crowdSync), blending free → taken.
+  const painted = useRef(-1);
+  const paint = useCallback(() => {
     const mesh = ref.current!;
+    const shown = crowdSync.shown.length === seats.length ? crowdSync.shown : null;
+    const c = new THREE.Color();
     seats.forEach((s) => {
-      let c = C.free;
-      if (s.index === selected) c = C.selected;
-      else if (occupied.has(s.index)) c = C.taken;
-      else if (s.index === hovered) c = C.hover;
-      else if (s.pwd) c = C.pwd;
+      if (s.index === selected) c.copy(C.selected);
+      else if (s.index === hovered && !occupied.has(s.index)) c.copy(C.hover);
+      else {
+        const sat = shown ? shown[s.index] : occupied.has(s.index) ? 1 : 0;
+        c.copy(s.pwd ? C.pwd : C.free).lerp(C.taken, Math.min(1, Math.max(0, sat)));
+      }
       mesh.setColorAt(s.index, c);
     });
     mesh.instanceColor!.needsUpdate = true;
+    painted.current = crowdSync.version;
+  }, [seats, occupied, selected, hovered]);
+
+  useLayoutEffect(() => {
+    paint();
     invalidate();
-  }, [seats, occupied, selected, hovered, invalidate]);
+  }, [paint, invalidate]);
+
+  useFrame(() => {
+    if (painted.current !== crowdSync.version) paint();
+  });
 
   useEffect(() => () => {
     document.body.style.cursor = '';

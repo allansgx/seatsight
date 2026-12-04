@@ -45,9 +45,6 @@ export const copy = {
     seat: 'Seat',
     distance: 'Distance to screen',
     fov: 'Screen in your field of view',
-    aisle: 'Aisle seat',
-    yes: 'Yes',
-    no: 'No',
     meters: (m: number) => `${m.toFixed(1)} m`,
     degrees: (d: number) => `${Math.round(d)}°`,
   },
@@ -94,6 +91,41 @@ export const copy = {
     noFront: 'Nobody can sit in front of you here: first row or behind an aisle.',
     pct: (v: number) => `${v < 1 && v > 0 ? '<1' : Math.round(v)}%`,
   },
+
+  logistics: {
+    title: 'Getting in and out',
+    aisleSeat: 'Aisle seat',
+    midRow: 'Mid-row',
+    standUp: 'stand up for you',
+    standUpNone: 'nobody stands up',
+    toExit: 'to the exit',
+    walk: (s: number) => `~${s} s walk`,
+    toRestroom: 'to the restrooms',
+    metres: (m: number) => `${Math.round(m)} m`,
+    aisleNames: { left: 'left side aisle', centre: 'centre aisle', right: 'right side aisle' },
+    exitName: (front: boolean, left: boolean) => `${front ? 'front' : 'back'}-${left ? 'left' : 'right'}`,
+    route: (aisle: string, exit: string, standUp: number, empty: number) => {
+      const lead =
+        standUp === 0
+          ? empty === 0
+            ? `Step straight into the ${aisle}`
+            : `Slip past ${empty} empty seat${empty === 1 ? '' : 's'} to the ${aisle}`
+          : `Squeeze past ${standUp} ${standUp === 1 ? 'person' : 'people'} to the ${aisle}`;
+      return `${lead}, then out through the ${exit} door.`;
+    },
+    showPath: 'Light my way out',
+    showPathHint: 'Floor lights from your seat to the door',
+  },
+
+  crowd: {
+    title: 'How full is the session?',
+    label: 'Room occupancy',
+    taken: (n: number, total: number) => `${n} of ${total} seats taken`,
+    ticks: ['Empty', 'Half full', 'Sold out'],
+    hint: 'Drag to watch people arrive. Your seat stays yours.',
+  },
+
+  signs: { exit: 'EXIT', exitWc: 'EXIT · WC', wc: 'WC' },
 
   tips: [
     'Drag to look around (or use the arrow keys).',

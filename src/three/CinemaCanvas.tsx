@@ -13,6 +13,8 @@ import { Audience } from './Audience';
 import { UserAvatar } from './UserAvatar';
 import { TallPerson } from './TallPerson';
 import { CameraRig } from './CameraRig';
+import { Exits } from './Exits';
+import { ExitPath } from './ExitPath';
 
 /**
  * frameloop="demand": we only render when something changes. The film on the screen is
@@ -60,6 +62,8 @@ export function CinemaCanvas() {
       <ScreenHeartbeat />
       <Lighting />
       <Room />
+      <Exits />
+      <ExitPath />
       <Screen />
       <Curtains />
       <Seats />

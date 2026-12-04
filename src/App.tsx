@@ -4,6 +4,8 @@ import { SeatMap } from './ui/SeatMap';
 import { SeatInfoPanel } from './ui/SeatInfoPanel';
 import { Tips } from './ui/Tips';
 import { TallPersonCard } from './ui/TallPersonCard';
+import { LogisticsCard } from './ui/LogisticsCard';
+import { CrowdCard } from './ui/CrowdCard';
 
 export function App() {
   return (
@@ -13,7 +15,9 @@ export function App() {
         <SceneCard />
         <aside className="side" aria-label="Seat details">
           <SeatMap />
+          <CrowdCard />
           <SeatInfoPanel />
+          <LogisticsCard />
           <TallPersonCard />
           <Tips />
         </aside>

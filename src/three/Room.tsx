@@ -42,11 +42,13 @@ export function Room() {
 
   // Small warm LED strips on the edge of every step, in the centre aisle and both side aisles.
   const aisleLights = useMemo(() => {
-    const aisleXs = [0, -(layout.seatingHalfWidth + 1.4), layout.seatingHalfWidth + 1.4];
+    const last = layout.aisleXs.length - 1;
     const list: { pos: [number, number, number]; w: number }[] = [];
     layout.tiers.forEach((t) => {
       if (t.floorY <= 0) return;
-      aisleXs.forEach((x) => list.push({ pos: [x, t.floorY - 0.03, t.zFront - 0.007], w: x === 0 ? 0.55 : 0.8 }));
+      layout.aisleXs.forEach((x, i) =>
+        list.push({ pos: [x, t.floorY - 0.03, t.zFront - 0.007], w: i === 0 || i === last ? 0.8 : 0.55 }),
+      );
     });
     return list;
   }, [layout]);
@@ -55,9 +57,12 @@ export function Room() {
   const panels = useMemo(() => {
     const list: { x: number; z: number; rotY: number; color: string; side: number }[] = [];
     const step = 2.05;
+    // Doors on a side wall replace the panel that would hang over them.
+    const doors = [...cfg.exits, ...cfg.restrooms].filter((d) => Math.abs(d.x) >= halfW - 0.05);
     for (const side of [-1, 1]) {
       let k = 0;
       for (let z = 2.6; z < D - 0.8; z += step, k++) {
+        if (doors.some((d) => Math.sign(d.x) === side && Math.abs(d.z - z) < 1.7)) continue;
         list.push({
           x: side * (halfW - 0.32),
           z,
@@ -69,7 +74,7 @@ export function Room() {
       }
     }
     return list;
-  }, [D, halfW]);
+  }, [D, halfW, cfg.exits, cfg.restrooms]);
 
   const stageTop = cfg.stage.height;
   const stage = useMemo(

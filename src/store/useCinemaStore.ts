@@ -18,8 +18,11 @@ interface CinemaState {
   recenterTick: number;
   /** "What if someone tall sits in front of me?" */
   tall: { enabled: boolean; heightCm: number };
+  /** Light the way from the selected seat to the nearest exit. */
+  showExit: boolean;
 
   select: (index: number) => void;
+  setShowExit: (on: boolean) => void;
   setTall: (patch: Partial<CinemaState['tall']>) => void;
   hover: (index: number | null) => void;
   setMode: (mode: CameraMode) => void;
@@ -51,6 +54,10 @@ export const useCinemaStore = create<CinemaState>((set, get) => ({
   mode: 'seat',
   recenterTick: 0,
   tall: { enabled: false, heightCm: 195 },
+  showExit: false,
+
+  // The route is easiest to follow from above, so turning it on leaves the first-person view.
+  setShowExit: (on) => set((s) => (on && s.mode === 'seat' ? { showExit: on, mode: 'room' } : { showExit: on })),
 
   setTall: (patch) =>
     set((s) => {

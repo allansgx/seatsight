@@ -40,6 +40,11 @@ export const colors = {
     curtainLight: '#e0566f',
     screenFrame: '#0e0609',
     projector: '#f3e6d8',
+    doorFrame: '#1f0a11',
+    door: '#3b1422',
+    doorBar: '#9a7d80',
+    signPlate: '#14070b',
+    signText: '#f4d79c', // warm marquee gold, brighter so it glows
   },
 
   audience: {

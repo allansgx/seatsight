@@ -35,7 +35,13 @@ export interface RoomLayout {
   tiers: Tier[];
   /** Front of the seating area: flat floor from the screen wall to here. */
   seatingFrontZ: number;
+  /** Back edge of the last row of seats (the top tier itself runs on to the back wall). */
+  seatingBackZ: number;
   seatingHalfWidth: number;
+  /** x of every walkable aisle, left to right: side aisle, aisles between blocks, side aisle. */
+  aisleXs: number[];
+  /** Interior depth: the last tier runs to the back wall. */
+  depth: number;
   rowLabels: string[];
   screenCenter: Vec3;
 }
@@ -101,15 +107,39 @@ export function buildLayout(cfg: RoomConfig): RoomLayout {
     });
   });
 
+  // Aisles between blocks: midway between the neighbouring seats of the first row.
+  const firstRow = seats.filter((s) => s.rowIndex === 0);
+  const inner: number[] = [];
+  for (let i = 1; i < firstRow.length; i++) {
+    if (firstRow[i].block !== firstRow[i - 1].block) inner.push((firstRow[i].x + firstRow[i - 1].x) / 2);
+  }
+  const side = maxHalfWidth + SIDE_AISLE_OFFSET;
+
   return {
     seats,
     byId: new Map(seats.map((s) => [s.id, s])),
     tiers,
     seatingFrontZ: tiers[0].zFront,
+    seatingBackZ: tiers[tiers.length - 1].zBack,
     seatingHalfWidth: maxHalfWidth,
+    aisleXs: [-side, ...inner, side],
+    depth: cfg.room.depth,
     rowLabels: cfg.rows.map((r) => r.label),
     screenCenter: { x: 0, y: cfg.screen.bottomHeight + cfg.screen.height / 2, z: 0 },
   };
+}
+
+/** Side aisles run this far outside the last seat of each row (metres). */
+const SIDE_AISLE_OFFSET = 1.4;
+
+/** Floor height at depth z: flat in front of the seating, then stepped tiers up to the back wall. */
+export function floorYAt(layout: RoomLayout, z: number): number {
+  let y = 0;
+  for (const t of layout.tiers) {
+    if (z >= t.zFront) y = t.floorY;
+    else break;
+  }
+  return y;
 }
 
 /** Eye position of someone sitting in the seat. */

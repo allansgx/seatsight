@@ -99,10 +99,6 @@ export function SeatInfoPanel() {
           <dt>{copy.info.fov}</dt>
           <dd>{copy.info.degrees(g.horizontalFov)}</dd>
         </div>
-        <div>
-          <dt>{copy.info.aisle}</dt>
-          <dd>{seat.aisleSeat ? copy.info.yes : copy.info.no}</dd>
-        </div>
       </dl>
     </section>
   );
