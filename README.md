@@ -36,7 +36,7 @@ The idea behind the look is the cinema ticket and the moment before the film sta
 
 - **Opening:** the page loads with the house lights on and the curtain closed. The lights dim, the curtain opens and a film-leader countdown (3, 2, 1) runs on the screen before the film fades in. The film's title names the seat you're looking from. With reduced motion it starts straight on the film.
 - **Type:** Fredoka, a rounded sans in semibold, for titles; IBM Plex Mono for numbers, codes and the exit signs (like print on a ticket), DM Sans for text.
-- **Details:** a film strip under the header, light film grain on the background, perforated lines between sections, and a cream paper ticket with a tear-off stub and a barcode drawn from the seat code.
+- **Details:** a header set like opening credits (the dot of the "i" in the name is your seat, in teal), light film grain on the background, perforated lines between sections, and a cream paper ticket with a tear-off stub and a barcode drawn from the seat code.
 - **Palette:** wine, burgundy and plum, with teal as the only accent.
 
 ## How the numbers are worked out

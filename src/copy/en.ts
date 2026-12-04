@@ -13,8 +13,7 @@ export const copy = {
     names: { en: 'English', pt: 'Português' },
   },
   brand: 'Seatsight',
-  tagline: 'Know your seat before the lights go down.',
-  demoNotice: 'Demo · fictional session, room and occupancy data',
+  demoNotice: 'Demo · fictional data',
   sessionLabel: 'Now showing · Room 4 · 21:30',
   /** On the cinema screen, after the countdown: follows the seat you pick. */
   screenTitle: (id: string) => `Seat ${id}, enjoy the show`,

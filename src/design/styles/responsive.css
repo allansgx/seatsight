@@ -79,15 +79,28 @@
     overflow-y: auto;
   }
 
+  /* The demo note and the language share a slim top line; the credits sit centred below it. */
   .header__inner {
-    padding: 14px 16px 12px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+    padding: 12px 16px 16px;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'demo end'
+      'brand brand';
+    gap: 12px 16px;
   }
 
-  .header__meta {
-    justify-content: flex-start;
+  .header::after {
+    padding: 0 16px;
+  }
+
+  .session {
+    font-size: 10.5px;
+    letter-spacing: 0.22em;
+    margin-right: -0.22em;
+  }
+
+  .brand__name {
+    font-size: 34px;
   }
 
   .scene__title {
@@ -102,10 +115,6 @@
     min-width: 0;
     padding: 9px 13px;
     font-size: 13.5px;
-  }
-
-  .brand__tagline {
-    display: none;
   }
 }
 

@@ -14,8 +14,7 @@ export const pt: Copy = {
     names: { en: 'English', pt: 'Português' },
   },
   brand: 'Seatsight',
-  tagline: 'Conheça sua poltrona antes de as luzes se apagarem.',
-  demoNotice: 'Demo · sessão, sala e ocupação fictícias',
+  demoNotice: 'Demo · dados fictícios',
   sessionLabel: 'Em cartaz · Sala 4 · 21:30',
   screenTitle: (id) => `Poltrona ${id}, bom filme`,
 

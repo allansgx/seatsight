@@ -1,7 +1,7 @@
 /* Styles, one file per part of the page. The order is the cascade order: a later file wins a
    tie, so keep responsive.css last and add new files where their rules belong. */
 @import './styles/base.css'; /* Page, house lights, focus ring, skip link */
-@import './styles/header.css'; /* Header and film strip */
+@import './styles/header.css'; /* Header: the opening credits */
 @import './styles/layout.css'; /* Scene + panel grid */
 @import './styles/ticket.css'; /* The selected seat as a printed ticket */
 @import './styles/panel.css'; /* Panel tabs, tab panel, full-screen drawer */

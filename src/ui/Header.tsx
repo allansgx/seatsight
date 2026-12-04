@@ -27,6 +27,30 @@ function LangSwitch() {
   );
 }
 
+/**
+ * The name as a wordmark: the dot of its "i" is your seat, in the accent. Readers get the plain
+ * name; the drawn one, with a dotless ı, is only for the eye.
+ */
+function Wordmark({ name }: { name: string }) {
+  const k = name.indexOf('i');
+  return (
+    <h1 className="brand__name">
+      <span className="visually-hidden">{name}</span>
+      <span aria-hidden="true">
+        {k < 0 ? (
+          name
+        ) : (
+          <>
+            {name.slice(0, k)}
+            <span className="brand__i">ı</span>
+            {name.slice(k + 1)}
+          </>
+        )}
+      </span>
+    </h1>
+  );
+}
+
 export function Header() {
   const copy = useCopy();
   return (
@@ -45,24 +69,19 @@ export function Header() {
       >
         {copy.skipToMap}
       </a>
+      {/* Opening credits: the session over the name, centred like a title card. */}
       <div className="header__inner">
+        <span className="demo-note" role="note">
+          {copy.demoNotice}
+        </span>
         <div className="brand">
-          <span className="brand__mark" aria-hidden="true" />
-          <div>
-            <h1 className="brand__name">{copy.brand}</h1>
-            <p className="brand__tagline">{copy.tagline}</p>
-          </div>
-        </div>
-        <div className="header__meta">
           <span className="session">{copy.sessionLabel}</span>
-          <span className="demo-badge" role="note">
-            {copy.demoNotice}
-          </span>
+          <Wordmark name={copy.brand} />
+        </div>
+        <div className="header__end">
           <LangSwitch />
         </div>
       </div>
-      {/* Film strip: the brand's signature divider */}
-      <div className="filmstrip" aria-hidden="true" />
     </header>
   );
 }
