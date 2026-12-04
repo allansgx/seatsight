@@ -50,17 +50,27 @@ export function mergedBoxes(parts: BoxPart[]): THREE.BufferGeometry {
   return merged;
 }
 
+/** Gap left between the armrests of two neighbouring seats (metres). */
+const ARM_GAP = 0.016;
+const ARM_W = 0.06;
+
 /**
  * Cinema seat facing -z, origin on the floor at the seat centre.
  * Seat, tall backrest and blocky armrests, like the reference.
+ *
+ * The armrests stop just short of half the seat pitch. If they reached past it, neighbours' arms
+ * would overlap with coplanar tops, and two instances painting the same spot in different colours
+ * (free next to taken, or two heat-map colours) flicker as they fight for the depth buffer.
  */
-export function createSeatGeometry(): THREE.BufferGeometry {
+export function createSeatGeometry(seatPitch: number): THREE.BufferGeometry {
+  const armX = seatPitch / 2 - ARM_GAP / 2 - ARM_W / 2;
+  const inner = armX - ARM_W / 2;
   return mergedBoxes([
     { size: [0.38, 0.3, 0.34], pos: [0, 0.15, 0.04], shade: 0.45 }, // pedestal
-    { size: [0.5, 0.15, 0.5], pos: [0, 0.38, -0.02] }, // cushion
-    { size: [0.52, 0.66, 0.14], pos: [0, 0.76, 0.27], rotX: 0.13 }, // backrest
-    { size: [0.07, 0.3, 0.52], pos: [-0.295, 0.47, 0.02], shade: 0.8 }, // arm L
-    { size: [0.07, 0.3, 0.52], pos: [0.295, 0.47, 0.02], shade: 0.8 }, // arm R
+    { size: [Math.min(0.5, 2 * inner), 0.15, 0.5], pos: [0, 0.38, -0.02] }, // cushion, between the arms
+    { size: [Math.min(0.52, 2 * (armX + ARM_W / 2)), 0.66, 0.14], pos: [0, 0.76, 0.27], rotX: 0.13 }, // backrest
+    { size: [ARM_W, 0.3, 0.52], pos: [-armX, 0.47, 0.02], shade: 0.8 }, // arm L
+    { size: [ARM_W, 0.3, 0.52], pos: [armX, 0.47, 0.02], shade: 0.8 }, // arm R
   ]);
 }
 

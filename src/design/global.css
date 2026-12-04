@@ -428,6 +428,14 @@ button {
   filter: brightness(1.22);
 }
 
+/* Keeps the cursor inside the hit area after the 2px lift, so hovering the bottom edge doesn't
+   flip hover on and off. */
+.seatmap .seat::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 -3px;
+}
+
 /* Roving focus in the seat grid: a ring that reads on every seat colour. */
 .seatmap .seat:focus-visible {
   outline: 2px solid var(--accent);

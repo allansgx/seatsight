@@ -29,7 +29,8 @@ export function Seats() {
   const hover = useCinemaStore((s) => s.hover);
   const invalidate = useThree((s) => s.invalidate);
   const ref = useRef<THREE.InstancedMesh>(null);
-  const geometry = useMemo(createSeatGeometry, []);
+  const seatPitch = useCinemaStore((s) => s.cfg.seating.seatPitch);
+  const geometry = useMemo(() => createSeatGeometry(seatPitch), [seatPitch]);
   const heat = useHeatMap();
   const heatColors = useMemo(() => (heat ? Array.from(heat.t, (t) => new THREE.Color(heatColor(t))) : null), [heat]);
 
