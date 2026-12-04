@@ -18,6 +18,7 @@ import { AdaptiveResolution } from './AdaptiveResolution';
 import { Exits } from './Exits';
 import { ExitPath } from './ExitPath';
 import { Speakers } from './Speakers';
+import { Intro } from './Intro';
 
 /**
  * frameloop="demand": we only render when something changes. The film on the screen is
@@ -67,6 +68,7 @@ export function CinemaCanvas() {
       }}
     >
       <ScreenHeartbeat />
+      <Intro />
       <AdaptiveResolution maxDpr={maxDpr} onDpr={setDpr} />
       <Lighting />
       <Room />

@@ -1,4 +1,5 @@
 import { copy } from '../copy/en';
+import { useUiStore } from '../store/useUiStore';
 
 export function Header() {
   return (
@@ -7,11 +8,12 @@ export function Header() {
         href="#seat-map"
         className="skip-link"
         onClick={(e) => {
-          // Land on the grid's current seat, not just the section around it.
-          const cell = document.querySelector<HTMLElement>('#seat-map [role="gridcell"][tabindex="0"]');
-          if (!cell) return;
+          // Open the Pick tab, then land on the grid's current seat, not just the section around it.
           e.preventDefault();
-          cell.focus();
+          useUiStore.getState().setTab('pick');
+          requestAnimationFrame(() =>
+            document.querySelector<HTMLElement>('#seat-map [role="gridcell"][tabindex="0"]')?.focus(),
+          );
         }}
       >
         {copy.skipToMap}
@@ -31,8 +33,8 @@ export function Header() {
           </span>
         </div>
       </div>
-      {/* Marquee bulbs: the brand's signature divider */}
-      <div className="marquee" aria-hidden="true" />
+      {/* Film strip: the brand's signature divider */}
+      <div className="filmstrip" aria-hidden="true" />
     </header>
   );
 }
