@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { room4 } from '../../config/room.schema';
 import { buildLayout, floorYAt } from '../layout';
-import { logistics, pathLength, samplePath, seatsToAisle } from '../logistics';
+import { logistics, pathLength, routeTo, samplePath, seatsToAisle } from '../logistics';
 
 const layout = buildLayout(room4);
 const seat = (id: string) => layout.byId.get(id)!;
@@ -21,6 +21,27 @@ describe('aisles and floor', () => {
     expect(floorYAt(layout, layout.seatingFrontZ - 0.01)).toBe(0);
     expect(floorYAt(layout, seat('C5').z)).toBeCloseTo(2 * room4.seating.rake, 5);
     expect(floorYAt(layout, layout.depth - 0.1)).toBeCloseTo(layout.tiers.at(-1)!.floorY, 5);
+  });
+});
+
+describe('steps on the way', () => {
+  const front = room4.exits.find((e) => e.z < layout.seatingFrontZ)!;
+  const back = room4.exits.find((e) => e.z > layout.seatingBackZ - room4.seating.rowPitch)!;
+
+  it('counts two aisle steps for every row you walk down', () => {
+    // H is 7 rows above the flat front floor.
+    expect(routeTo(layout, room4, seat('H7'), 1, front).steps).toBe(7 * layout.stepsPerRow);
+    expect(routeTo(layout, room4, seat('C7'), 1, front).steps).toBe(2 * layout.stepsPerRow);
+  });
+
+  it('is step-free from the front row to the front door and along the top tier', () => {
+    expect(routeTo(layout, room4, seat('A3'), 0, front).steps).toBe(0);
+    expect(routeTo(layout, room4, seat('H14'), 2, back).steps).toBe(0);
+  });
+
+  it('reports the steps of the exit it picks', () => {
+    const l = logistics(layout, room4, seat('A7'), nobody);
+    expect(l.exit.steps).toBe(0);
   });
 });
 

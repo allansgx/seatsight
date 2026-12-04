@@ -40,6 +40,10 @@ export interface RoomLayout {
   seatingHalfWidth: number;
   /** x of every walkable aisle, left to right: side aisle, aisles between blocks, side aisle. */
   aisleXs: number[];
+  /** Floor span [x0, x1] of each aisle in `aisleXs`: side aisles run from the seats to the wall. */
+  aisleSpans: [number, number][];
+  /** Steps in an aisle for each row: a tier taller than one comfortable step is split in two or more. */
+  stepsPerRow: number;
   /** Interior depth: the last tier runs to the back wall. */
   depth: number;
   rowLabels: string[];
@@ -110,10 +114,15 @@ export function buildLayout(cfg: RoomConfig): RoomLayout {
   // Aisles between blocks: midway between the neighbouring seats of the first row.
   const firstRow = seats.filter((s) => s.rowIndex === 0);
   const inner: number[] = [];
+  const innerSpans: [number, number][] = [];
   for (let i = 1; i < firstRow.length; i++) {
-    if (firstRow[i].block !== firstRow[i - 1].block) inner.push((firstRow[i].x + firstRow[i - 1].x) / 2);
+    if (firstRow[i].block !== firstRow[i - 1].block) {
+      inner.push((firstRow[i].x + firstRow[i - 1].x) / 2);
+      innerSpans.push([firstRow[i - 1].x + seating.seatPitch / 2, firstRow[i].x - seating.seatPitch / 2]);
+    }
   }
   const side = maxHalfWidth + SIDE_AISLE_OFFSET;
+  const halfRoom = cfg.room.width / 2;
 
   return {
     seats,
@@ -123,6 +132,8 @@ export function buildLayout(cfg: RoomConfig): RoomLayout {
     seatingBackZ: tiers[tiers.length - 1].zBack,
     seatingHalfWidth: maxHalfWidth,
     aisleXs: [-side, ...inner, side],
+    aisleSpans: [[-halfRoom, -maxHalfWidth], ...innerSpans, [maxHalfWidth, halfRoom]],
+    stepsPerRow: Math.max(1, Math.ceil(seating.rake / MAX_STEP_RISE - 1e-9)),
     depth: cfg.room.depth,
     rowLabels: cfg.rows.map((r) => r.label),
     screenCenter: { x: 0, y: cfg.screen.bottomHeight + cfg.screen.height / 2, z: 0 },
@@ -132,6 +143,12 @@ export function buildLayout(cfg: RoomConfig): RoomLayout {
 /** Side aisles run this far outside the last seat of each row (metres). */
 const SIDE_AISLE_OFFSET = 1.4;
 
+/**
+ * Tallest comfortable step (metres). Stadium rows rise 30–45 cm, so the aisles split each row
+ * into steps under this height, as building codes require for aisle stairs (~18–20 cm).
+ */
+export const MAX_STEP_RISE = 0.2;
+
 /** Floor height at depth z: flat in front of the seating, then stepped tiers up to the back wall. */
 export function floorYAt(layout: RoomLayout, z: number): number {
   let y = 0;
@@ -140,6 +157,60 @@ export function floorYAt(layout: RoomLayout, z: number): number {
     else break;
   }
   return y;
+}
+
+/** The aisle whose floor span holds x, or -1 among the seats. */
+export function aisleAt(layout: RoomLayout, x: number): number {
+  return layout.aisleSpans.findIndex(([x0, x1]) => x >= x0 - 1e-9 && x <= x1 + 1e-9);
+}
+
+/**
+ * Height of the walking surface at (x, z). Among the seats it is the row's tier; in an aisle,
+ * each tier's rise is split into `stepsPerRow` equal steps, the extra ones in the back part of
+ * the lower tier (behind its seats, where nobody walks along the row).
+ */
+export function walkFloorYAt(layout: RoomLayout, x: number, z: number): number {
+  const base = floorYAt(layout, z);
+  if (layout.stepsPerRow <= 1 || aisleAt(layout, x) < 0) return base;
+  const i = layout.tiers.findIndex((t) => z >= t.zFront && z < t.zBack);
+  const next = layout.tiers[i + 1];
+  if (i < 0 || !next) return base;
+  const t = layout.tiers[i];
+  const n = layout.stepsPerRow;
+  const tread = (t.zBack - t.zFront) / n;
+  const j = Math.min(n - 1, Math.floor((z - t.zFront) / tread + 1e-9));
+  return t.floorY + ((next.floorY - t.floorY) * j) / n;
+}
+
+export type ClearanceVerdict = 'front' | 'clear' | 'touching' | 'covering';
+
+/**
+ * What a sightline clearance means for the picture. Heads reach ~10 cm above the eyes:
+ * designers aim for 12 cm or more, and 6 cm is the usual floor for a lecture hall.
+ */
+export function clearanceVerdict(clearance: number | null): ClearanceVerdict {
+  if (clearance === null) return 'front';
+  if (clearance >= 0.12) return 'clear';
+  if (clearance >= 0.06) return 'touching';
+  return 'covering';
+}
+
+/**
+ * Sightline clearance ("C-value"), the measure auditorium designers use: how far the line from
+ * your eye to the bottom edge of the screen passes above the eye of the person in the row ahead
+ * (in the vertical section through your seat). Their head reaches ~10 cm above their eyes, so
+ * about 12 cm or more keeps heads below the picture. Null in the front row: nobody ahead.
+ */
+export function sightlineClearance(layout: RoomLayout, screenBottom: number, seat: Seat): number | null {
+  if (seat.rowIndex === 0) return null;
+  const ahead = layout.seats
+    .filter((s) => s.rowIndex === seat.rowIndex - 1)
+    .reduce((best, s) => (Math.abs(s.x - seat.x) < Math.abs(best.x - seat.x) ? s : best));
+  const me = eyePosition(seat);
+  const them = eyePosition(ahead);
+  // Height of my line of sight to the screen's bottom edge (at z = 0) where they sit.
+  const lineY = screenBottom + (me.y - screenBottom) * (them.z / me.z);
+  return lineY - them.y;
 }
 
 /**

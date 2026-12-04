@@ -1,0 +1,92 @@
+/* ---------- Tall person ---------- */
+.tall {
+  padding: 18px 22px 20px;
+}
+
+.tall__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.tall .range {
+  margin-top: 14px;
+}
+
+.tall .range--tight {
+  margin-top: 12px;
+}
+
+.tall__note--tight {
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.tall__head--split {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.tall__subtitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.tall__result {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.tall__preview {
+  width: 100%;
+  aspect-ratio: 12 / 5.1;
+  border-radius: 6px;
+  border: 3px solid #0e0609;
+  box-shadow: 0 0 22px -6px rgba(154, 184, 230, 0.55);
+  display: block;
+}
+
+.tall__pct {
+  display: block;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 36px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.tall__pct-label {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.tall__note {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.tall__facts {
+  margin: 14px 0 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  display: grid;
+  gap: 4px;
+}
+
+.tall__facts--muted {
+  margin-top: 8px;
+  color: var(--text-muted);
+}
+
+.chip--muted {
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--border);
+}

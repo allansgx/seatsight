@@ -139,6 +139,16 @@ export const copy = {
     fov: 'Screen in your field of view',
     meters: (m: number) => `${m.toFixed(1)} m`,
     degrees: (d: number) => `${Math.round(d)}°`,
+    clearance: 'Clearance over the row ahead',
+    /** What the clearance means, by verdict (see clearanceVerdict). */
+    clearanceHelp: {
+      front: 'Nobody sits in front of you.',
+      clear: 'Heads in front stay below the picture, subtitles included.',
+      touching: 'The head in front can touch the bottom of the picture, where subtitles sit.',
+      covering: 'The head in front covers part of the subtitles.',
+    },
+    clearanceFront: 'Front row',
+    cm: (m: number) => `${Math.round(m * 100)} cm`,
   },
 
   quality: {
@@ -199,7 +209,8 @@ export const copy = {
     standUp: 'stand up for you',
     standUpNone: 'nobody stands up',
     toExit: 'to the exit',
-    walk: (s: number) => `~${s} s walk`,
+    walk: (s: number, steps: number) =>
+      `~${s} s walk · ${steps === 0 ? 'no steps' : steps === 1 ? '1 step' : `${steps} steps`}`,
     toRestroom: 'to the restrooms',
     metres: (m: number) => `${Math.round(m)} m`,
     aisleNames: { left: 'left side aisle', centre: 'centre aisle', right: 'right side aisle' },

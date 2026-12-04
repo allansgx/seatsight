@@ -4,10 +4,11 @@ import type { Seat, Vec3 } from './layout';
 /**
  * Seated person proportions (metres, for a 175 cm adult, measured from the seat's floor).
  * Shared by the 3D audience and the occlusion maths so what you see is what we measure.
+ * The top of the hair sits ~10.5 cm above the eyes (sightline guides use 10 cm).
  */
 export const PERSON = {
   refHeightCm: body.refHeightCm,
-  headY: 1.16,
+  headY: 1.13,
   headR: 0.118,
   hairR: 0.125,
   headBack: 0.12,
