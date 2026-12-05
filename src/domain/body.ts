@@ -17,9 +17,18 @@ export const PERSON = {
   torsoRTop: 0.15,
   torsoRBottom: 0.2,
   torsoBack: 0.1,
+  /** Where a seated back meets the backrest, behind the seat centre. */
+  backZ: 0.25,
 } as const;
 
 export const heightScale = (heightCm: number) => heightCm / PERSON.refHeightCm;
+
+/**
+ * Distance behind the seat centre of a point of the body (`z` for a 175 cm adult), for a body
+ * scaled by `s`. Everyone sits back against the backrest, so a bigger body grows forward from it
+ * rather than out through it.
+ */
+export const fromBackrest = (z: number, s: number) => PERSON.backZ + (z - PERSON.backZ) * s;
 
 export type Blocker =
   | { kind: 'sphere'; c: Vec3; r: number }
@@ -30,8 +39,8 @@ export function personBlockers(seat: Seat, heightCm: number): Blocker[] {
   const s = heightScale(heightCm);
   const bx = Math.sin(seat.yaw);
   const bz = Math.cos(seat.yaw);
-  const head = PERSON.headBack * s;
-  const torso = PERSON.torsoBack * s;
+  const head = fromBackrest(PERSON.headBack, s);
+  const torso = fromBackrest(PERSON.torsoBack, s);
   return [
     {
       kind: 'sphere',

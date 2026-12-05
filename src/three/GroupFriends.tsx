@@ -33,6 +33,7 @@ export function GroupFriends() {
               geometry={geometry}
               scale={scale}
               position-y={body.seatHeight * (1 - scale)}
+              position-z={PERSON.backZ * (1 - scale)}
               raycast={() => null}
             >
               <meshStandardMaterial

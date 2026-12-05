@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { colors } from '../design/tokens';
+import { PERSON } from '../domain/body';
 import { personLook } from '../domain/occupancy';
 import { seatInFront } from '../domain/occlusion';
 import { useCinemaStore } from '../store/useCinemaStore';
@@ -78,9 +79,12 @@ export function Audience() {
       if (v <= 0.001) continue;
       const look = looks[s.index];
       const grow = anim.target[s.index] === 1 ? easeOutBack(v) : smooth(v);
-      seat.position.set(s.x, s.floorY + (1 - v) * DROP, s.z);
+      const k = look.height * Math.max(0.001, grow);
+      // Scaled from the backrest (fromBackrest), so a bigger body grows forward, not through it.
+      const dz = PERSON.backZ * (1 - k);
+      seat.position.set(s.x + Math.sin(s.yaw) * dz, s.floorY + (1 - v) * DROP, s.z + Math.cos(s.yaw) * dz);
       seat.rotation.set(0, s.yaw, 0);
-      seat.scale.setScalar(look.height * Math.max(0.001, grow));
+      seat.scale.setScalar(k);
       seat.updateMatrix();
 
       part.position.set(...TORSO_POSE.pos);

@@ -1,17 +1,18 @@
 import { useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { heightScale } from '../domain/body';
+import { heightScale, PERSON } from '../domain/body';
 import * as THREE from 'three';
 import { body, colors } from '../design/tokens';
 import { useCinemaStore } from '../store/useCinemaStore';
 import { useReducedMotion } from '../hooks/useReducedMotion';
-import { createAvatarGeometry } from './geometry';
+import { createAvatarGeometry, fitBetweenArms } from './geometry';
 
 /** You: the audience's faceted bust in glowing teal, in the chosen seat, plus a floating ring in the room view. */
 export function UserAvatar() {
   const seat = useCinemaStore((s) => s.layout.seats[s.selected]);
   const mode = useCinemaStore((s) => s.mode);
   const heightCm = useCinemaStore((s) => s.myHeightCm);
+  const seatPitch = useCinemaStore((s) => s.cfg.seating.seatPitch);
   const invalidate = useThree((s) => s.invalidate);
   const reduced = useReducedMotion();
   const geometry = useMemo(createAvatarGeometry, []);
@@ -22,11 +23,13 @@ export function UserAvatar() {
     // Grow / shrink smoothly with the height slider.
     const target = heightScale(heightCm);
     if (figure.current) {
-      const s = figure.current.scale.x;
+      const s = figure.current.scale.y;
       const next = reduced ? target : s + (target - s) * 0.2;
-      figure.current.scale.setScalar(next);
-      // Scale about the cushion so you stay seated (short legs dangle, as they do).
+      figure.current.scale.set(next * fitBetweenArms(next, seatPitch), next, next);
+      // Scale about the cushion so you stay seated (short legs dangle, as they do), and from the
+      // backrest so a bigger body grows forward, not through it.
       figure.current.position.y = body.seatHeight * (1 - next);
+      figure.current.position.z = PERSON.backZ * (1 - next);
       if (Math.abs(target - next) > 1e-4) invalidate();
     }
     if (!ring.current) return;

@@ -178,6 +178,18 @@ export function createPersonParts() {
   return { torso, head: facetedHead(PERSON.headR), hair: facetedHair() };
 }
 
+/** The torso's widest radius (TORSO_PROFILE), for a 175 cm adult. */
+const TORSO_MAX_R = Math.max(...TORSO_PROFILE.map(([r]) => r));
+
+/**
+ * Sideways squeeze (≤ 1) that keeps a body scaled by `s` between the seat's arms: a very tall
+ * person would otherwise be wider than the seat. Narrower stays inside the occlusion cylinder.
+ */
+export function fitBetweenArms(s: number, seatPitch: number): number {
+  const inner = seatPitch / 2 - ARM_GAP / 2 - ARM_W;
+  return Math.min(1, (inner - 0.008) / (TORSO_MAX_R * s));
+}
+
 /** How a part sits on the seat: the torso leans back a touch and is flatter front to back. */
 export const TORSO_POSE = { pos: [0, PERSON.torsoY0, PERSON.torsoBack], rotX: 0.08, scale: [1, 1, 0.8] } as const;
 export const HEAD_POSE = { pos: [0, PERSON.headY, PERSON.headBack] } as const;
