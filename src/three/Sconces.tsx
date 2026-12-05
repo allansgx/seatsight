@@ -5,7 +5,7 @@ import { colors } from '../design/tokens';
 import { useCinemaStore } from '../store/useCinemaStore';
 import { mergedBoxes } from './geometry';
 import { intro } from './Intro';
-import { SCONCE, sconceLevel, wallPanels } from './wallLayout';
+import { SCONCE, sconceLevel, wallBays, wallSconces } from './wallLayout';
 
 const bodyGeo = mergedBoxes([
   { size: [SCONCE.w, SCONCE.h, SCONCE.depth], pos: [0, 0, SCONCE.depth / 2] },
@@ -20,14 +20,15 @@ const glowGeo = mergedBoxes([
 const bodyMat = new THREE.MeshStandardMaterial({ color: colors.room.sconce, vertexColors: true, roughness: 0.6, metalness: 0.25 });
 
 /**
- * Warm sconces on the side-wall panels: two instanced draw calls. The light they throw is drawn by
- * the panels' own material (WallPanels), so it falls across the pleats.
+ * Warm sconces on the side walls' fabric: two instanced draw calls. The light they throw is drawn by
+ * the fabric's own material (WallFabric), so it falls across the pleats.
  */
 export function Sconces() {
   const cfg = useCinemaStore((s) => s.cfg);
+  const layout = useCinemaStore((s) => s.layout);
   const body = useRef<THREE.InstancedMesh>(null);
   const glow = useRef<THREE.InstancedMesh>(null);
-  const panels = useMemo(() => wallPanels(cfg), [cfg]);
+  const panels = useMemo(() => wallSconces(cfg, wallBays(cfg, layout)), [cfg, layout]);
   const glowMat = useMemo(() => new THREE.MeshBasicMaterial({ color: colors.room.sconceLight, toneMapped: false }), []);
 
   useLayoutEffect(() => {

@@ -6,6 +6,7 @@ import { colors, fontFaces, fonts } from '../design/tokens';
 import { floorYAt } from '../domain/layout';
 import { useCinemaStore } from '../store/useCinemaStore';
 import { mergedBoxes } from './geometry';
+import { DOOR } from './wallLayout';
 
 /** Lit sign in the mono face (ticket print), redrawn once the webfont has loaded. */
 function createSignTexture(text: string, onReady: () => void): THREE.CanvasTexture {
@@ -43,8 +44,7 @@ function createSignTexture(text: string, onReady: () => void): THREE.CanvasTextu
   return tex;
 }
 
-const DOOR_W = 1.5;
-const DOOR_H = 2.25;
+const { w: DOOR_W, h: DOOR_H } = DOOR;
 
 const frameGeo = mergedBoxes([
   { size: [DOOR_W + 0.2, 0.12, 0.1], pos: [0, DOOR_H + 0.06, 0.05] },
@@ -117,8 +117,8 @@ export function Exits() {
           <mesh geometry={frameGeo} material={frameMat} />
           <mesh geometry={leavesGeo} material={leafMat} />
           <mesh geometry={barsGeo} material={barMat} />
-          <mesh position={[0, DOOR_H + 0.5, 0.03]} material={signs.get(d.label)}>
-            <planeGeometry args={[1.4, 0.44]} />
+          <mesh position={[0, DOOR_H + DOOR.signY, 0.03]} material={signs.get(d.label)}>
+            <planeGeometry args={[1.4, DOOR.signH]} />
           </mesh>
         </group>
       ))}

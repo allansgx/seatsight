@@ -34,7 +34,7 @@ export const colors = {
     ambientGround: '#2a0a14',
     fog: '#1c0710',
     wall: '#5a1d31',
-    wallPanels: ['#6d2840', '#7a3049', '#612338'],
+    wallFabric: '#6d2840', // the pleated fabric along the side walls
     frontWall: '#3a1220',
     ceiling: '#240a13',
     ceilingBeam: '#4a1a2a', // catches the screen's light so the ceiling reads

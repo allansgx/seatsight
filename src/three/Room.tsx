@@ -37,7 +37,7 @@ function Downlights({ points }: { points: [number, number, number][] }) {
   );
 }
 
-/** Floor, stadium tiers, walls (their pleated panels are WallPanels), ceiling with beams and downlights, stage and aisle lights. */
+/** Floor, stadium tiers, walls (their pleated fabric is WallFabric), ceiling with beams and downlights, stage and aisle lights. */
 export function Room() {
   const cfg = useCinemaStore((s) => s.cfg);
   const layout = useCinemaStore((s) => s.layout);
