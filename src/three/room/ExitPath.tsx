@@ -1,11 +1,11 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { colors } from '../design/tokens';
-import { walkFloorYAt } from '../domain/layout';
-import { logistics, samplePath } from '../domain/logistics';
-import { useCinemaStore } from '../store/useCinemaStore';
-import { useReducedMotion } from '../hooks/useReducedMotion';
+import { colors } from '../../design/tokens';
+import { walkFloorYAt } from '../../domain/layout';
+import { logistics, samplePath } from '../../domain/logistics';
+import { useCinemaStore } from '../../store/useCinemaStore';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 const SPACING = 0.32;
 /** Speed (m/s) and spacing (m) of the light pulses running towards the door. */

@@ -7,7 +7,7 @@ import {
   parseAsStringLiteral,
 } from 'nuqs';
 import { room4 } from '../config/room.schema';
-import { body } from '../design/tokens';
+import { body } from '../domain/body';
 
 /** The camera views a link can open in (same values as CameraMode). */
 export const VIEWS = ['seat', 'me', 'room'] as const;

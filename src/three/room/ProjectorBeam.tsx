@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { useCinemaStore } from '../store/useCinemaStore';
-import { useReducedMotion } from '../hooks/useReducedMotion';
-import { filmAt, screenLight, towardsWhite } from '../domain/film';
+import { useCinemaStore } from '../../store/useCinemaStore';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { filmAt, screenLight, towardsWhite } from '../../domain/film';
 import { filmTime } from './screenMaterial';
 
 const vertex = /* glsl */ `

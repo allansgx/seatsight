@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
-import { colors, heatColor } from '../design/tokens';
-import { useCinemaStore } from '../store/useCinemaStore';
-import { useHeatMap } from '../store/useHeatMap';
-import { createSeatGeometry } from './geometry';
-import { crowdSync } from './crowdSync';
+import { colors, heatColor } from '../../design/tokens';
+import { useCinemaStore } from '../../store/useCinemaStore';
+import { useHeatMap } from '../../store/useHeatMap';
+import { createSeatGeometry } from '../geometry';
+import { crowdSync } from '../people/crowdSync';
 
 const C = {
   free: new THREE.Color(colors.seat.free),

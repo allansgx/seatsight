@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { room4, type RoomConfig } from '../config/room.schema';
 import { buildLayout, type RoomLayout } from '../domain/layout';
 import { arrivalRanks, occupiedSet } from '../domain/occupancy';
-import { body } from '../design/tokens';
+import { body } from '../domain/body';
 import type { HeatLayer } from '../domain/heatmap';
 import { MAX_PARTY, groupAnchor, groupAround, suggestGroups } from '../domain/groups';
 import { resolveShared } from '../domain/share';

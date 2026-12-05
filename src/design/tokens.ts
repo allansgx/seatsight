@@ -34,7 +34,7 @@ export const colors = {
     ambientGround: '#2a0a14',
     fog: '#1c0710',
     wall: '#5a1d31',
-    wallPanels: ['#6d2840', '#7a3049', '#612338'],
+    wallFabric: '#6d2840', // the pleated fabric along the side walls
     frontWall: '#3a1220',
     ceiling: '#240a13',
     ceilingBeam: '#4a1a2a', // catches the screen's light so the ceiling reads
@@ -100,18 +100,6 @@ export const render = {
   slowFrameMs: 25,
   exposure: 1.0,
   screenFps: 30,
-} as const;
-
-/** Body-scale dimensions shared by geometry, avatar and view maths (metres). */
-export const body = {
-  /** Reference adult; seated eye height below is for this height. */
-  refHeightCm: 175,
-  /** Range offered for "your height". */
-  minHeightCm: 140,
-  maxHeightCm: 210,
-  seatedEyeHeight: 1.15,
-  seatedHeadHeight: 1.22,
-  seatHeight: 0.45,
 } as const;
 
 /** Colour on the heat ramp for t in 0..1 (0 = worst), interpolated between the stops in sRGB. */

@@ -1,5 +1,5 @@
 import type { RoomConfig } from '../config/room.schema';
-import { body } from '../design/tokens';
+import { body } from './body';
 
 export type Vec3 = { x: number; y: number; z: number };
 

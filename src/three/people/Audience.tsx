@@ -1,14 +1,14 @@
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { colors } from '../design/tokens';
-import { PERSON } from '../domain/body';
-import { personLook } from '../domain/occupancy';
-import { seatInFront } from '../domain/occlusion';
-import { useCinemaStore } from '../store/useCinemaStore';
-import { useReducedMotion } from '../hooks/useReducedMotion';
+import { colors } from '../../design/tokens';
+import { PERSON } from '../../domain/body';
+import { personLook } from '../../domain/occupancy';
+import { seatInFront } from '../../domain/occlusion';
+import { useCinemaStore } from '../../store/useCinemaStore';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { crowdSync } from './crowdSync';
-import { createPersonParts, HEAD_POSE, TORSO_POSE } from './geometry';
+import { createPersonParts, HEAD_POSE, TORSO_POSE } from '../geometry';
 
 const pick = <T,>(list: readonly T[], r: number) => list[Math.floor(r * list.length) % list.length];
 

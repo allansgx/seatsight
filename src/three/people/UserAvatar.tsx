@@ -1,11 +1,11 @@
 import { useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { heightScale, PERSON } from '../domain/body';
+import { body, heightScale, PERSON } from '../../domain/body';
 import * as THREE from 'three';
-import { body, colors } from '../design/tokens';
-import { useCinemaStore } from '../store/useCinemaStore';
-import { useReducedMotion } from '../hooks/useReducedMotion';
-import { createAvatarGeometry, fitBetweenArms } from './geometry';
+import { colors } from '../../design/tokens';
+import { useCinemaStore } from '../../store/useCinemaStore';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { createAvatarGeometry, fitBetweenArms } from '../geometry';
 
 /** You: the audience's faceted bust in glowing teal, in the chosen seat, plus a floating ring in the room view. */
 export function UserAvatar() {

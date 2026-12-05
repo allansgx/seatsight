@@ -7,10 +7,22 @@
 - `src/domain/`: **pure functions only** (no React, no Three). Every calculation (layout, view quality, occlusion, logistics, occupancy) lives here and has Vitest tests in `__tests__/`.
 - `src/store/`: Zustand, the single source of truth shared by the 3D scene and the 2D UI.
 - `src/store/urlState.ts`: what a link carries (seat, group, crowd, height, view, lang) as nuqs parsers. The store reads the address once at start-up; `useUrlSync` then only writes it (replace, throttled). Defaults stay out of the address.
-- `src/three/`: R3F components. Seats/people use InstancedMesh; colours via `setColorAt`.
+- `src/three/`: R3F components. Seats/people use InstancedMesh; colours via `setColorAt`. The root keeps only what assembles the scene (`CinemaCanvas`, `Lighting`, `Intro`, `AdaptiveResolution`, shared `geometry.ts`); the rest goes by subject: `room/` (anything built into the room: walls, screen, seats, fixtures, exits and their materials/layout helpers), `people/` (audience, avatar, friends, tall person), `camera/` (rig, poses, controls).
+- `src/audio/`: Web Audio engine. `src/input/`: browser device APIs (motion permission). `src/hooks/`: generic React hooks with no app knowledge (reduced motion, fullscreen).
 - `src/ui/`: 2D interface. All copy comes from `src/copy/`: `en.ts` defines the shape, `pt.ts` (Brazilian Portuguese) must fill the same keys (the `Copy` type enforces it). Components read it with `useCopy()`; never import `en.ts` directly. Any new text goes in both files.
-- `src/design/tokens.ts`: every colour, font, radius and timing. CSS reads them as variables.
+- `src/design/tokens.ts`: every colour, font, radius and timing. CSS reads them as variables. Only look-and-feel goes here: physical facts the maths uses (body sizes, room data) belong in `domain/` or `config/`.
 - `src/design/styles/`: one CSS file per part of the page; `global.css` only `@import`s them. The import order is the cascade order: put new rules in the file of their part, and phone/tablet overrides in `responsive.css`, which stays last.
+
+## Structure rules
+`src/__tests__/architecture.test.ts` enforces the first four; if it fails, move the code, don't loosen the test.
+- Dependencies point one way: `config` ← `domain` ← `store` ← `three` / `ui`. `domain` imports only `domain` and `config`; `store` never imports `three`, `ui` or `audio`; `three` never imports `ui`.
+- `ui` reaches the 3D scene only through the lazy `import('../three/CinemaCanvas')` in `SceneCard`, so the 2D page ships without three.js. No static imports of `three/`, `three`, `@react-three/*` or `gsap` from `ui`.
+- Every `domain/` module is imported by at least one test. A new module gets its own `__tests__/<module>.test.ts`.
+- Source files live in the folders listed above. A new top-level folder needs a line here and in the test's `FOLDERS` first; prefer a subfolder of an existing one.
+- When a flat folder passes ~15 files, group it by subject in subfolders (as `three/` is). Don't create a folder for a single file.
+- A file over ~300 lines is a sign to split by responsibility (current exception: `audio/engine.ts`, one class; split the music sequencer out if it grows).
+- Names: components `PascalCase.tsx` (one exported component, named like the file); modules and hooks `camelCase.ts` (`useX` for hooks); CSS `kebab-case.css` named after the part of the page. No `utils`/`helpers`/`misc` files: name a file after what it computes.
+- Logic that has no React or Three in it goes to `domain/` even if only one component uses it; a component keeps only wiring and drawing.
 
 ## Visual rules
 - Stylised low-poly, flat colours, baked per-face shading (`shadeByNormal`). No external models or images.

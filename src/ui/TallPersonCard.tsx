@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useCopy } from '../copy';
 import { PERSON, personBlockers } from '../domain/body';
 import { personLook } from '../domain/occupancy';
-import { body } from '../design/tokens';
+import { body } from '../domain/body';
 import { eyePosition } from '../domain/layout';
 import { screenOcclusion, seatInFront, withoutRake, type Occlusion } from '../domain/occlusion';
 import { useCinemaStore } from '../store/useCinemaStore';

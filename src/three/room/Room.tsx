@@ -1,8 +1,8 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { colors } from '../design/tokens';
-import { useCinemaStore } from '../store/useCinemaStore';
-import { mergedBoxes } from './geometry';
+import { colors } from '../../design/tokens';
+import { useCinemaStore } from '../../store/useCinemaStore';
+import { mergedBoxes } from '../geometry';
 
 const cache = new Map<string, THREE.Material>();
 const shaded = (color: string) => {
@@ -37,7 +37,7 @@ function Downlights({ points }: { points: [number, number, number][] }) {
   );
 }
 
-/** Floor, stadium tiers, walls (their pleated panels are WallPanels), ceiling with beams and downlights, stage and aisle lights. */
+/** Floor, stadium tiers, walls (their pleated fabric is WallFabric), ceiling with beams and downlights, stage and aisle lights. */
 export function Room() {
   const cfg = useCinemaStore((s) => s.cfg);
   const layout = useCinemaStore((s) => s.layout);

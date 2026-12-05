@@ -1,10 +1,10 @@
 import { useEffect, useMemo } from 'react';
 import { useThree } from '@react-three/fiber';
-import { body, colors } from '../design/tokens';
-import { useCinemaStore } from '../store/useCinemaStore';
-import { personLook } from '../domain/occupancy';
-import { heightScale, PERSON } from '../domain/body';
-import { createAvatarGeometry } from './geometry';
+import { colors } from '../../design/tokens';
+import { useCinemaStore } from '../../store/useCinemaStore';
+import { personLook } from '../../domain/occupancy';
+import { body, heightScale, PERSON } from '../../domain/body';
+import { createAvatarGeometry } from '../geometry';
 
 /**
  * The rest of your group, seated next to you: the same faceted bust as your avatar in a softer,
