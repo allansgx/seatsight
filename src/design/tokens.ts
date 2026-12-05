@@ -39,6 +39,8 @@ export const colors = {
     ceiling: '#240a13',
     ceilingBeam: '#4a1a2a', // catches the screen's light so the ceiling reads
     downlight: '#e6c29a', // small warm lamps in the ceiling
+    sconce: '#3a2226', // dark bronze body of the wall sconces
+    sconceLight: '#ffc890', // their warm light, a little brighter than the marquee gold
     floor: '#4a1424',
     tier: '#56182b',
     tierRiser: '#30101b',
