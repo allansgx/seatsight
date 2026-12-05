@@ -108,3 +108,7 @@ npm run build    # type-check + production build in dist/
 Every push to `main` is built and published by Vercel; other branches get their own preview link. GitHub Actions runs the tests and the build on each push and pull request ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)). [`vercel.json`](vercel.json) gives the hashed files in `/assets/` a one-year immutable cache.
 
 The phone motion sensors need HTTPS, so try **Motion** on the deployed site rather than on a local network address.
+
+## License
+
+[MIT](LICENSE)
