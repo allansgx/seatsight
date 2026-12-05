@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { colors } from '../design/tokens';
 import { useCinemaStore } from '../store/useCinemaStore';
 import { mergedBoxes } from './geometry';
+import { PANEL, wallPanels } from './wallPanels';
 
 const cache = new Map<string, THREE.Material>();
 const shaded = (color: string) => {
@@ -103,27 +104,7 @@ export function Room() {
   }, [layout]);
 
   // Angled acoustic panels give the side walls rhythm (sawtooth, as in the reference).
-  const panels = useMemo(() => {
-    const list: { x: number; z: number; rotY: number; color: string; side: number }[] = [];
-    const step = 2.05;
-    // Doors on a side wall replace the panel that would hang over them.
-    const doors = [...cfg.exits, ...cfg.restrooms].filter((d) => Math.abs(d.x) >= halfW - 0.05);
-    for (const side of [-1, 1]) {
-      let k = 0;
-      for (let z = 2.6; z < D - 0.8; z += step, k++) {
-        if (doors.some((d) => Math.sign(d.x) === side && Math.abs(d.z - z) < 1.7)) continue;
-        list.push({
-          x: side * (halfW - 0.32),
-          z,
-          // Face into the room, turned slightly towards the back wall.
-          rotY: -side * (Math.PI / 2) + side * 0.32,
-          color: colors.room.wallPanels[k % colors.room.wallPanels.length],
-          side,
-        });
-      }
-    }
-    return list;
-  }, [D, halfW, cfg.exits, cfg.restrooms]);
+  const panels = useMemo(() => wallPanels(cfg), [cfg]);
 
   // Ceiling: beams across the room catch the screen's light, so the ceiling reads as one (a flat
   // dark plane looked like an open sky), with a row of small dim downlights between each pair.
@@ -178,8 +159,8 @@ export function Room() {
 
       {/* Angled wall panels */}
       {panels.map((p, i) => (
-        <mesh key={i} position={[p.x, 4.7, p.z]} rotation={[0, p.rotY, 0]} material={flat(p.color)}>
-          <planeGeometry args={[1.75, 5.4]} />
+        <mesh key={i} position={[p.x, PANEL.y, p.z]} rotation={[0, p.rotY, 0]} material={flat(p.color)}>
+          <planeGeometry args={[PANEL.width, PANEL.height]} />
         </mesh>
       ))}
 
