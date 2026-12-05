@@ -1,8 +1,8 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { colors } from '../design/tokens';
-import { useCinemaStore } from '../store/useCinemaStore';
-import { mergedBoxes } from './geometry';
+import { colors } from '../../design/tokens';
+import { useCinemaStore } from '../../store/useCinemaStore';
+import { mergedBoxes } from '../geometry';
 
 const cache = new Map<string, THREE.Material>();
 const shaded = (color: string) => {

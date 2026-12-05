@@ -1,9 +1,9 @@
 import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { colors } from '../design/tokens';
-import { useCinemaStore } from '../store/useCinemaStore';
-import { intro } from './Intro';
+import { colors } from '../../design/tokens';
+import { useCinemaStore } from '../../store/useCinemaStore';
+import { intro } from '../Intro';
 import { FABRIC, SCONCE, sconceLevel, wallBays, type WallBay } from './wallLayout';
 
 /** Baked tone of the two faces of a pleat, so the folds read even where the room's light is flat. */

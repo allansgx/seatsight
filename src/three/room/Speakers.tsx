@@ -1,12 +1,12 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { colors } from '../design/tokens';
-import { peekAudio } from '../audio/engine';
-import { listenerFor } from '../domain/sound';
-import { useCinemaStore } from '../store/useCinemaStore';
-import { useReducedMotion } from '../hooks/useReducedMotion';
-import { mergedBoxes } from './geometry';
+import { colors } from '../../design/tokens';
+import { peekAudio } from '../../audio/engine';
+import { listenerFor } from '../../domain/sound';
+import { useCinemaStore } from '../../store/useCinemaStore';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { mergedBoxes } from '../geometry';
 
 const RINGS_PER_SPEAKER = 3;
 const RING_PERIOD = 1.5;

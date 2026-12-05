@@ -2,15 +2,15 @@ import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { eyePosition } from '../domain/layout';
-import { keepInRoom, rideWalls } from '../domain/cameraBounds';
-import { useCinemaStore } from '../store/useCinemaStore';
-import { useReducedMotion } from '../hooks/useReducedMotion';
-import { anglesTo, ROOM_FOV, ROOM_FOV_MIN, seatFovFor } from './camera/poses';
-import { createRig, type Rig } from './camera/rig';
-import { useLookControls } from './camera/useLookControls';
-import { useGyroLook } from './camera/useGyroLook';
-import { useCameraTransition } from './camera/useCameraTransition';
+import { eyePosition } from '../../domain/layout';
+import { keepInRoom, rideWalls } from '../../domain/cameraBounds';
+import { useCinemaStore } from '../../store/useCinemaStore';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
+import { anglesTo, ROOM_FOV, ROOM_FOV_MIN, seatFovFor } from './poses';
+import { createRig, type Rig } from './rig';
+import { useLookControls } from './useLookControls';
+import { useGyroLook } from './useGyroLook';
+import { useCameraTransition } from './useCameraTransition';
 
 /** How fast turning the room view undoes its zoom, per radian turned (90° leaves ~10% of it). */
 const ZOOM_LETS_GO = 1.5;

@@ -1,12 +1,12 @@
 import { useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { colors } from '../design/tokens';
-import { heightScale, PERSON } from '../domain/body';
-import { createPersonParts, fitBetweenArms, HEAD_POSE, TORSO_POSE } from './geometry';
-import { seatInFront } from '../domain/occlusion';
-import { useCinemaStore } from '../store/useCinemaStore';
-import { useReducedMotion } from '../hooks/useReducedMotion';
+import { colors } from '../../design/tokens';
+import { heightScale, PERSON } from '../../domain/body';
+import { createPersonParts, fitBetweenArms, HEAD_POSE, TORSO_POSE } from '../geometry';
+import { seatInFront } from '../../domain/occlusion';
+import { useCinemaStore } from '../../store/useCinemaStore';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 /**
  * The hypothetical tall spectator. Uses exactly the proportions the occlusion maths uses,

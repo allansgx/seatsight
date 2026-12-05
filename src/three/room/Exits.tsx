@@ -1,11 +1,11 @@
 import { useEffect, useMemo } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { useCopy } from '../copy';
-import { colors, fontFaces, fonts } from '../design/tokens';
-import { floorYAt } from '../domain/layout';
-import { useCinemaStore } from '../store/useCinemaStore';
-import { mergedBoxes } from './geometry';
+import { useCopy } from '../../copy';
+import { colors, fontFaces, fonts } from '../../design/tokens';
+import { floorYAt } from '../../domain/layout';
+import { useCinemaStore } from '../../store/useCinemaStore';
+import { mergedBoxes } from '../geometry';
 import { DOOR } from './wallLayout';
 
 /** Lit sign in the mono face (ticket print), redrawn once the webfont has loaded. */

@@ -1,10 +1,10 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { colors } from '../design/tokens';
-import { useCinemaStore } from '../store/useCinemaStore';
-import { mergedBoxes } from './geometry';
-import { intro } from './Intro';
+import { colors } from '../../design/tokens';
+import { useCinemaStore } from '../../store/useCinemaStore';
+import { mergedBoxes } from '../geometry';
+import { intro } from '../Intro';
 import { SCONCE, sconceLevel, wallBays, wallSconces } from './wallLayout';
 
 const bodyGeo = mergedBoxes([

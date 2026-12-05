@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { fontFaces, fonts } from '../design/tokens';
-import { filmAt, type FilmPalette } from '../domain/film';
+import { fontFaces, fonts } from '../../design/tokens';
+import { filmAt, type FilmPalette } from '../../domain/film';
 
 type CanvasText = { texture: THREE.CanvasTexture; setText: (text: string) => void; dispose: () => void };
 

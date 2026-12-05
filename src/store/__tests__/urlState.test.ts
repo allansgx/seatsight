@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { body } from '../../design/tokens';
+import { body } from '../../domain/body';
 import { DEFAULT_CROWD, parseUrl, serializeUrl } from '../urlState';
 
 describe('urlState', () => {

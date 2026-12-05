@@ -86,8 +86,11 @@ src/
   domain/   pure maths: layout, view score, occlusion, logistics, sound, occupancy, input
   store/    Zustand: the single source of truth for the 3D scene and the 2D interface;
             nuqs keeps the address bar in step with it, for links
-  three/    R3F scene: room, seats, crowd, camera rig, exits, speakers
+  three/    R3F scene: canvas, lighting and intro at the root;
+            room/ (walls, screen, seats, exits, speakers), people/ (crowd, avatar), camera/
   audio/    Web Audio engine (generated soundtrack, HRTF panners, speaker check)
+  input/    device motion permission
+  hooks/    generic React hooks (reduced motion, fullscreen)
   ui/       cards, seat map, overlays
   copy/     all interface text, in English (en.ts) and Portuguese (pt.ts)
   design/   design tokens (colours, type, timing) and CSS

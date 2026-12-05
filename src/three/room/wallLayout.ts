@@ -1,5 +1,5 @@
-import type { RoomConfig } from '../config/room.schema';
-import { floorYAt, type RoomLayout } from '../domain/layout';
+import type { RoomConfig } from '../../config/room.schema';
+import { floorYAt, type RoomLayout } from '../../domain/layout';
 
 /**
  * Pleated fabric along the side walls (metres): folds `pitch` apart, peak to peak, `pleat` deep.

@@ -7,7 +7,7 @@ import { colors } from '../design/tokens';
 import { useCinemaStore } from '../store/useCinemaStore';
 import { filmAt, screenLight, towardsWhite } from '../domain/film';
 import { useReducedMotion } from '../hooks/useReducedMotion';
-import { filmTime } from './screenMaterial';
+import { filmTime } from './room/screenMaterial';
 
 RectAreaLightUniformsLib.init();
 

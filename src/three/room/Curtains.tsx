@@ -1,10 +1,10 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { colors } from '../design/tokens';
-import { mulberry32 } from '../domain/occupancy';
-import { useCinemaStore } from '../store/useCinemaStore';
-import { intro } from './Intro';
+import { colors } from '../../design/tokens';
+import { mulberry32 } from '../../domain/occupancy';
+import { useCinemaStore } from '../../store/useCinemaStore';
+import { intro } from '../Intro';
 
 /**
  * Folds are vertical cylinders side by side, alternating two tones of red/pink. Closed, each half

@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useCopy } from '../copy';
-import { colors } from '../design/tokens';
-import { useCinemaStore } from '../store/useCinemaStore';
-import { useReducedMotion } from '../hooks/useReducedMotion';
+import { useCopy } from '../../copy';
+import { colors } from '../../design/tokens';
+import { useCinemaStore } from '../../store/useCinemaStore';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import * as THREE from 'three';
-import { filmAt } from '../domain/film';
+import { filmAt } from '../../domain/film';
 import { createLeaderDigit, createScreenMaterial, createTitleText, filmTime, setFilmPalette } from './screenMaterial';
-import { intro } from './Intro';
+import { intro } from '../Intro';
 
 /** The seat's title on the film: seconds to fade in, to stay up (from the start), to fade out. */
 const TITLE = { fadeIn: 0.8, hold: 4, fadeOut: 1.2 };
