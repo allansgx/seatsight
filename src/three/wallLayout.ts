@@ -1,8 +1,17 @@
 import type { RoomConfig } from '../config/room.schema';
 import { colors } from '../design/tokens';
 
-/** Angled acoustic panels on the side walls (metres). */
-export const PANEL = { width: 1.75, height: 5.4, y: 4.7, firstZ: 2.6, step: 2.05, inset: 0.32, turn: 0.32 };
+/** Pleated fabric panels on the side walls (metres): `folds` vertical pleats, `pleat` deep. */
+export const PANEL = { width: 1.75, height: 5.4, y: 4.7, firstZ: 2.6, step: 2.05, inset: 0.32, turn: 0.32, folds: 12, pleat: 0.06 };
+
+/** Wall sconces (metres). One hangs on each panel, at the same height all along the room. */
+export const SCONCE = { y: 5.0, w: 0.2, h: 0.4, depth: 0.1 };
+
+/** Sconce brightness with the house lights up, and once the film is on (a real cinema dims them, not off). */
+const SCONCE_LEVEL = { house: 1, film: 0.55 };
+
+/** house: the intro's house lights, 1 = up, 0 = down. */
+export const sconceLevel = (house: number) => SCONCE_LEVEL.film + (SCONCE_LEVEL.house - SCONCE_LEVEL.film) * house;
 
 export type WallPanel = { x: number; z: number; rotY: number; color: string; side: number };
 

@@ -5,6 +5,7 @@ import { colors, render } from '../design/tokens';
 import { useReducedMotion, useMediaQuery } from '../hooks/useReducedMotion';
 import { Room } from './Room';
 import { Sconces } from './Sconces';
+import { WallPanels } from './WallPanels';
 import { Screen } from './Screen';
 import { Curtains } from './Curtains';
 import { ProjectorBeam } from './ProjectorBeam';
@@ -73,6 +74,7 @@ export function CinemaCanvas() {
       <AdaptiveResolution maxDpr={maxDpr} onDpr={setDpr} />
       <Lighting />
       <Room />
+      <WallPanels />
       <Sconces />
       <Exits />
       <ExitPath />
