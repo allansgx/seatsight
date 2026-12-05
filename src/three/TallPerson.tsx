@@ -2,8 +2,8 @@ import { useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { colors } from '../design/tokens';
-import { heightScale } from '../domain/body';
-import { createPersonParts, HEAD_POSE, TORSO_POSE } from './geometry';
+import { heightScale, PERSON } from '../domain/body';
+import { createPersonParts, fitBetweenArms, HEAD_POSE, TORSO_POSE } from './geometry';
 import { seatInFront } from '../domain/occlusion';
 import { useCinemaStore } from '../store/useCinemaStore';
 import { useReducedMotion } from '../hooks/useReducedMotion';
@@ -16,6 +16,7 @@ export function TallPerson() {
   const enabled = useCinemaStore((s) => s.tall.enabled);
   const heightCm = useCinemaStore((s) => s.tall.heightCm);
   const front = useCinemaStore((s) => seatInFront(s.layout, s.layout.seats[s.selected]));
+  const seatPitch = useCinemaStore((s) => s.cfg.seating.seatPitch);
   const invalidate = useThree((s) => s.invalidate);
   const reduced = useReducedMotion();
   const group = useRef<THREE.Group>(null);
@@ -27,7 +28,10 @@ export function TallPerson() {
     if (!group.current) return;
     const target = heightScale(heightCm);
     scale.current = reduced ? target : scale.current + (target - scale.current) * 0.2;
-    group.current.scale.setScalar(scale.current);
+    const s = scale.current;
+    // Grows forward from the backrest (fromBackrest), and stays between the seat's arms.
+    group.current.scale.set(s * fitBetweenArms(s, seatPitch), s, s);
+    group.current.position.z = PERSON.backZ * (1 - s);
     if (Math.abs(target - scale.current) > 1e-4) invalidate();
   });
 

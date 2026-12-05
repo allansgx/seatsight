@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { colors } from '../design/tokens';
 import { useCinemaStore } from '../store/useCinemaStore';
 import { mergedBoxes } from './geometry';
-import { PANEL, wallPanels } from './wallPanels';
 
 const cache = new Map<string, THREE.Material>();
 const shaded = (color: string) => {
@@ -38,7 +37,7 @@ function Downlights({ points }: { points: [number, number, number][] }) {
   );
 }
 
-/** Floor, stadium tiers, walls with angled panels, ceiling with beams and downlights, stage and aisle lights. */
+/** Floor, stadium tiers, walls (their pleated panels are WallPanels), ceiling with beams and downlights, stage and aisle lights. */
 export function Room() {
   const cfg = useCinemaStore((s) => s.cfg);
   const layout = useCinemaStore((s) => s.layout);
@@ -103,9 +102,6 @@ export function Room() {
     return list;
   }, [layout]);
 
-  // Angled acoustic panels give the side walls rhythm (sawtooth, as in the reference).
-  const panels = useMemo(() => wallPanels(cfg), [cfg]);
-
   // Ceiling: beams across the room catch the screen's light, so the ceiling reads as one (a flat
   // dark plane looked like an open sky), with a row of small dim downlights between each pair.
   const { beams, downlights } = useMemo(() => {
@@ -156,13 +152,6 @@ export function Room() {
       </mesh>
       <mesh geometry={beams} material={shaded(colors.room.ceilingBeam)} />
       <Downlights points={downlights} />
-
-      {/* Angled wall panels */}
-      {panels.map((p, i) => (
-        <mesh key={i} position={[p.x, PANEL.y, p.z]} rotation={[0, p.rotY, 0]} material={flat(p.color)}>
-          <planeGeometry args={[PANEL.width, PANEL.height]} />
-        </mesh>
-      ))}
 
       {/* Projection window on the back wall */}
       <mesh position={[0, 6.9, D - 0.02]} rotation={[0, Math.PI, 0]}>
