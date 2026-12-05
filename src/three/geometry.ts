@@ -55,24 +55,61 @@ export function mergedBoxes(parts: BoxPart[]): THREE.BufferGeometry {
 const ARM_GAP = 0.016;
 const ARM_W = 0.06;
 
+/** The backrest leans back by BACK_TILT, about a pivot at the back of the seat cushion. */
+const BACK_TILT = 0.13;
+const BACK_PIVOT = new THREE.Vector3(0, 0.42, 0.25);
+const X_AXIS = new THREE.Vector3(1, 0, 0);
+
+/** A box of the backrest, given upright and then leant back with it. */
+function backPart(size: [number, number, number], pos: [number, number, number], shade: number): THREE.BufferGeometry {
+  const g = new THREE.BoxGeometry(...size);
+  g.rotateX(BACK_TILT);
+  const p = new THREE.Vector3(...pos).sub(BACK_PIVOT).applyAxisAngle(X_AXIS, BACK_TILT).add(BACK_PIVOT);
+  g.translate(p.x, p.y, p.z);
+  return shadeByNormal(g, shade);
+}
+
 /**
- * Cinema seat facing -z, origin on the floor at the seat centre.
- * Seat, tall backrest and blocky armrests, like the reference.
+ * Cinema seat facing -z, origin on the floor at the seat centre. An upholstered seat, like the
+ * reference: a darker shell carries two padded cushions, the lower back and the headrest, with a
+ * seam of shell showing between them; padded arms, and a cup holder in the right arm (one for each
+ * pair of arms, between two seats). Instance colour tints it all; the baked tones keep the parts apart.
  *
  * The armrests stop just short of half the seat pitch. If they reached past it, neighbours' arms
  * would overlap with coplanar tops, and two instances painting the same spot in different colours
  * (free next to taken, or two heat-map colours) flicker as they fight for the depth buffer.
+ *
+ * The headrest stays clear of a seated head (PERSON: head at 1.13 m, its back 0.245 m behind the
+ * seat centre), and nothing here enters the occlusion maths, which uses people only.
  */
 export function createSeatGeometry(seatPitch: number): THREE.BufferGeometry {
   const armX = seatPitch / 2 - ARM_GAP / 2 - ARM_W / 2;
   const inner = armX - ARM_W / 2;
-  return mergedBoxes([
-    { size: [0.38, 0.3, 0.34], pos: [0, 0.15, 0.04], shade: 0.45 }, // pedestal
-    { size: [Math.min(0.5, 2 * inner), 0.15, 0.5], pos: [0, 0.38, -0.02] }, // cushion, between the arms
-    { size: [Math.min(0.52, 2 * (armX + ARM_W / 2)), 0.66, 0.14], pos: [0, 0.76, 0.27], rotX: 0.13 }, // backrest
-    { size: [ARM_W, 0.3, 0.52], pos: [-armX, 0.47, 0.02], shade: 0.8 }, // arm L
-    { size: [ARM_W, 0.3, 0.52], pos: [armX, 0.47, 0.02], shade: 0.8 }, // arm R
-  ]);
+  const backW = Math.min(0.52, 2 * (armX + ARM_W / 2));
+  const SHELL = 0.62;
+  const box = (size: [number, number, number], pos: [number, number, number], shade = 1) => {
+    const g = new THREE.BoxGeometry(...size);
+    g.translate(...pos);
+    return shadeByNormal(g, shade);
+  };
+  const cupHolder = new THREE.CylinderGeometry(0.022, 0.022, 0.012, 10);
+  cupHolder.translate(armX, 0.651, -0.17);
+  const parts = [
+    box([0.38, 0.3, 0.34], [0, 0.15, 0.04], 0.45), // pedestal
+    box([Math.min(0.5, 2 * inner), 0.16, 0.5], [0, 0.385, -0.02]), // seat cushion, between the arms
+    backPart([backW, 0.74, 0.07], [0, 0.79, 0.32], SHELL), // shell
+    backPart([backW - 0.1, 0.04, 0.07], [0, 1.18, 0.32], SHELL), // the shell's top, stepped in to round it
+    backPart([Math.min(0.44, backW - 0.06), 0.38, 0.08], [0, 0.65, 0.25], 0.95), // lower back cushion
+    backPart([Math.min(0.4, backW - 0.1), 0.25, 0.09], [0, 1.0, 0.245], 1), // headrest
+    box([ARM_W, 0.3, 0.52], [-armX, 0.47, 0.02], 0.8), // arm L
+    box([ARM_W, 0.3, 0.52], [armX, 0.47, 0.02], 0.8), // arm R
+    box([ARM_W, 0.025, 0.46], [-armX, 0.6325, 0.0]), // arm pads
+    box([ARM_W, 0.025, 0.46], [armX, 0.6325, 0.0]),
+    shadeByNormal(cupHolder, 0.18),
+  ];
+  const merged = mergeGeometries(parts, false)!;
+  parts.forEach((g) => g.dispose());
+  return merged;
 }
 
 /* ---------- People: a faceted bust, the same for the audience, the tall person, you and your group ----------
